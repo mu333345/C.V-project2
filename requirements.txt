@@ -1,9 +1,27 @@
-numpy
-opencv-python-headless
-scikit-image
-scikit-learn
-scipy
-pandas
-tqdm
-pyyaml
-pillow
+# Part 1 dependencies — CPU only.
+# Versions are pinned to the exact environment (python 3.11.18) that produced
+# every number in results/, so that the sweep is reproducible bit for bit.
+#
+#   pip install -r requirements.txt
+
+numpy==2.4.6
+opencv-python-headless==5.0.0.93     # 5.x, not 4.x: API-compatible for our calls
+scikit-image==0.26.0                 # SSIM difference map, histogram matching
+scikit-learn==1.9.1                  # ROC AUC in src/common/eval.py
+scipy==1.17.1
+matplotlib==3.11.2                   # only used by scripts/export_assets.py
+
+# --- optional: convolutional autoencoder (src/baseline_ae) and Part 2 --------
+# Deliberately commented out: Part 1 does not need PyTorch, and the CUDA wheel
+# must be pinned to a build the driver supports.
+#
+#   torch==2.6.0        # cu124 wheels
+#
+# Do not install torch >= 2.7 here: those wheels ship CUDA 13 and require a
+# driver >= 580, while the course GPU server runs driver 570 (max CUDA 12.8),
+# which silently yields torch.cuda.is_available() == False.
+#
+# Part 2 additionally needs the AnomalyDINO / DINOv2 stack; install it from that
+# repository's own requirements file, then set
+#   HF_ENDPOINT=https://hf-mirror.com
+# because huggingface.co is not reachable from the server.
