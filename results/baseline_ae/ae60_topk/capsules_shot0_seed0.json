@@ -1,0 +1,18 @@
+{
+  "category": "capsules",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "conv_ae",
+    "res": 256,
+    "score": "topk",
+    "topk": 0.1,
+    "train_images": 522
+  },
+  "n_test": 160,
+  "image_auroc": 0.7618333333333334,
+  "pixel_auroc": 0.8365394433823832,
+  "accuracy_at_threshold": 0.66875,
+  "threshold": 0.3589658230543137,
+  "mean_infer_ms": NaN
+}

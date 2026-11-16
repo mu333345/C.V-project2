@@ -1,0 +1,24 @@
+{
+  "category": "cashew",
+  "shot": 1,
+  "seed": 0,
+  "config": {
+    "metric": "abs_gray",
+    "agg": "min",
+    "align": "none",
+    "blur_sigma": 3.0,
+    "morph": 0,
+    "score": "max",
+    "topk": 1.0,
+    "calib_pct": 95.0
+  },
+  "n_test": 150,
+  "image_auroc": 0.6469999999999999,
+  "pixel_auroc": 0.7831860287508989,
+  "accuracy_at_threshold": 0.4866666666666667,
+  "threshold": 0.7224381178617477,
+  "mean_infer_ms": 4.063178232560555,
+  "reference_images": [
+    "024.JPG"
+  ]
+}

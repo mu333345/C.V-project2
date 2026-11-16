@@ -1,0 +1,31 @@
+{
+  "category": "capsules",
+  "shot": 8,
+  "seed": 0,
+  "config": {
+    "metric": "abs_gray",
+    "agg": "min",
+    "align": "shift",
+    "blur_sigma": 0.0,
+    "morph": 0,
+    "score": "max",
+    "topk": 1.0,
+    "calib_pct": 95.0
+  },
+  "n_test": 160,
+  "image_auroc": 0.5357500000000001,
+  "pixel_auroc": 0.6511253478794684,
+  "accuracy_at_threshold": 0.39375,
+  "threshold": 0.6323529601097108,
+  "mean_infer_ms": 59.03321125369985,
+  "reference_images": [
+    "023.JPG",
+    "025.JPG",
+    "028.JPG",
+    "029.JPG",
+    "030.JPG",
+    "031.JPG",
+    "032.JPG",
+    "033.JPG"
+  ]
+}

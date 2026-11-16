@@ -1,0 +1,24 @@
+{
+  "category": "chewinggum",
+  "shot": 1,
+  "seed": 1,
+  "config": {
+    "metric": "grad",
+    "agg": "min",
+    "align": "shift",
+    "blur_sigma": 3.0,
+    "morph": 0,
+    "score": "max",
+    "topk": 1.0,
+    "calib_pct": 95.0
+  },
+  "n_test": 150,
+  "image_auroc": 0.5922000000000001,
+  "pixel_auroc": 0.4056934151835182,
+  "accuracy_at_threshold": 0.4066666666666667,
+  "threshold": 0.1683173343539238,
+  "mean_infer_ms": 8.102506619567672,
+  "reference_images": [
+    "024.JPG"
+  ]
+}

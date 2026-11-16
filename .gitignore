@@ -1,0 +1,23 @@
+# data and weights are never committed
+data/
+weights/
+*.pth
+*.pt
+*.safetensors
+*.npz
+*.npy
+
+# environments
+envs/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# large experiment artifacts (summaries and per-run json ARE committed)
+results/**/anomaly_maps/
+results/**/*.tiff

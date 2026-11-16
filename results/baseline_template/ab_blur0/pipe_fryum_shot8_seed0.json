@@ -1,0 +1,31 @@
+{
+  "category": "pipe_fryum",
+  "shot": 8,
+  "seed": 0,
+  "config": {
+    "metric": "abs_gray",
+    "agg": "min",
+    "align": "shift",
+    "blur_sigma": 0.0,
+    "morph": 0,
+    "score": "max",
+    "topk": 1.0,
+    "calib_pct": 95.0
+  },
+  "n_test": 150,
+  "image_auroc": 0.5067,
+  "pixel_auroc": 0.8893946995728006,
+  "accuracy_at_threshold": 0.38666666666666666,
+  "threshold": 0.6749019801616669,
+  "mean_infer_ms": 81.48681209422648,
+  "reference_images": [
+    "024.JPG",
+    "025.JPG",
+    "026.JPG",
+    "027.JPG",
+    "028.JPG",
+    "029.JPG",
+    "030.JPG",
+    "031.JPG"
+  ]
+}

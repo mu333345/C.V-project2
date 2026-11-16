@@ -1,0 +1,2 @@
+category,shot,seed,image_auroc,pixel_auroc,accuracy_at_threshold,threshold,mean_infer_ms
+candle,0,0,0.760000,0.830532,0.635000,0.089061,nan

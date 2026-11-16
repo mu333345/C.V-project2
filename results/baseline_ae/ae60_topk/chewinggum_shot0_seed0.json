@@ -1,0 +1,18 @@
+{
+  "category": "chewinggum",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "conv_ae",
+    "res": 256,
+    "score": "topk",
+    "topk": 0.1,
+    "train_images": 433
+  },
+  "n_test": 150,
+  "image_auroc": 0.9014,
+  "pixel_auroc": 0.7508249242261373,
+  "accuracy_at_threshold": 0.7666666666666667,
+  "threshold": 0.15811727494001387,
+  "mean_infer_ms": NaN
+}

@@ -1,0 +1,31 @@
+{
+  "category": "candle",
+  "shot": 8,
+  "seed": 2,
+  "config": {
+    "metric": "abs_gray",
+    "agg": "min",
+    "align": "shift",
+    "blur_sigma": 3.0,
+    "morph": 0,
+    "score": "topk",
+    "topk": 0.1,
+    "calib_pct": 95.0
+  },
+  "n_test": 200,
+  "image_auroc": 0.6785000000000001,
+  "pixel_auroc": 0.8461364568894834,
+  "accuracy_at_threshold": 0.505,
+  "threshold": 0.7647300481796264,
+  "mean_infer_ms": 61.836215308867395,
+  "reference_images": [
+    "0042.JPG",
+    "0043.JPG",
+    "0044.JPG",
+    "0045.JPG",
+    "0047.JPG",
+    "0048.JPG",
+    "0049.JPG",
+    "0050.JPG"
+  ]
+}

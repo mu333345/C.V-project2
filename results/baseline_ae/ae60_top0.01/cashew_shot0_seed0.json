@@ -1,0 +1,18 @@
+{
+  "category": "cashew",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "conv_ae",
+    "res": 256,
+    "score": "topk",
+    "topk": 0.01,
+    "train_images": 430
+  },
+  "n_test": 150,
+  "image_auroc": 0.8812,
+  "pixel_auroc": 0.32450423578298204,
+  "accuracy_at_threshold": 0.5533333333333333,
+  "threshold": 0.3659187197685242,
+  "mean_infer_ms": NaN
+}

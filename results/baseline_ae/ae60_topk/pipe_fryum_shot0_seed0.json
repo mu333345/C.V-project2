@@ -1,0 +1,18 @@
+{
+  "category": "pipe_fryum",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "conv_ae",
+    "res": 256,
+    "score": "topk",
+    "topk": 0.1,
+    "train_images": 430
+  },
+  "n_test": 150,
+  "image_auroc": 0.7648,
+  "pixel_auroc": 0.9296991848834775,
+  "accuracy_at_threshold": 0.6466666666666666,
+  "threshold": 0.17523723766207697,
+  "mean_infer_ms": NaN
+}

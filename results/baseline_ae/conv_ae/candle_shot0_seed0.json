@@ -1,0 +1,17 @@
+{
+  "category": "candle",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "conv_ae",
+    "res": 256,
+    "score": "max",
+    "train_images": 880
+  },
+  "n_test": 200,
+  "image_auroc": 0.7099,
+  "pixel_auroc": 0.8274447237742069,
+  "accuracy_at_threshold": 0.575,
+  "threshold": 0.41800388544797895,
+  "mean_infer_ms": NaN
+}

@@ -1,0 +1,27 @@
+{
+  "category": "fryum",
+  "shot": 4,
+  "seed": 2,
+  "config": {
+    "metric": "abs_gray",
+    "agg": "min",
+    "align": "shift",
+    "blur_sigma": 3.0,
+    "morph": 0,
+    "score": "max",
+    "topk": 1.0,
+    "calib_pct": 95.0
+  },
+  "n_test": 150,
+  "image_auroc": 0.6554,
+  "pixel_auroc": 0.8304079298084346,
+  "accuracy_at_threshold": 0.36,
+  "threshold": 0.6525485277175903,
+  "mean_infer_ms": 34.50958154474696,
+  "reference_images": [
+    "032.JPG",
+    "033.JPG",
+    "034.JPG",
+    "035.JPG"
+  ]
+}

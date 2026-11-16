@@ -1,0 +1,7 @@
+category,shot,seed,image_auroc,pixel_auroc,accuracy_at_threshold,threshold,mean_infer_ms
+candle,0,0,0.735800,0.830532,0.650000,0.333967,nan
+capsules,0,0,0.727333,0.836539,0.662500,0.473055,nan
+cashew,0,0,0.881200,0.324504,0.553333,0.365919,nan
+chewinggum,0,0,0.820000,0.750825,0.720000,0.244050,nan
+fryum,0,0,0.842000,0.770694,0.693333,0.334404,nan
+pipe_fryum,0,0,0.709800,0.929699,0.546667,0.290662,nan
