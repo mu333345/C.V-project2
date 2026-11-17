@@ -32,7 +32,8 @@ simplest possible "normal-only" inspection system.
 
 * **Data.** VisA `1cls` split restricted to the six required categories
   (candle, capsules, cashew, chewinggum, fryum, pipe_fryum):
-  2 400 test images and 3 245 normal training images in total.
+  960 test images (200 / 160 / 150 / 150 / 150 / 150) and 3 245 normal training
+  images in total.
 * **Protocol.** shots 1/2/4/8 × seeds 0/1/2 × six categories = 72 runs; every run
   is scored by `src/common/eval.py`, the same code Part 2 and Part 3 use.
 * **Metrics.** image AUROC (main), pixel AUROC on a fixed 448×448 evaluation grid
