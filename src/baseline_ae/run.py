@@ -148,11 +148,10 @@ def eval_category(cat: str, data_root: Path, weights: Path, calib: list[str],
             test_paths.append(folder / name)
             labels.append(label)
             if label == 1:
-                # native resolution; the shared evaluator resizes everything to
-                # its 448x448 grid itself
                 mask = load_mask(data_root / cat / "ground_truth" / "bad" / f"{Path(name).stem}.png")
             else:
-                mask = np.zeros((RES, RES), np.uint8)
+                from src.common.visa import native_size
+                mask = np.zeros(native_size(folder / name), np.uint8)
             masks.append(mask)
 
     test_imgs = load_resized(test_paths, RES)

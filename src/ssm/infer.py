@@ -193,7 +193,7 @@ def predict(model, img_u8, theta: float, device: str, max_iter: int,
 
 # ---------------------------------------------------------------------------
 def load_test_set(root: Path, cat: str, limit: int):
-    from src.common.visa import list_images, load_mask
+    from src.common.visa import list_images, load_mask, native_size
 
     items = []
     for label, sub in ((0, "test/good"), (1, "test/bad")):
@@ -203,7 +203,7 @@ def load_test_set(root: Path, cat: str, limit: int):
             names = names[:limit]
         for n in names:
             mask = (load_mask(root / cat / "ground_truth" / "bad" / f"{Path(n).stem}.png")
-                    if label == 1 else np.zeros((RES, RES), np.uint8))
+                    if label == 1 else np.zeros(native_size(folder / n), np.uint8))
             items.append((folder / n, label, mask))
     return items
 

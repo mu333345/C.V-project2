@@ -1,0 +1,18 @@
+{
+  "category": "fryum",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "conv_ae",
+    "res": 256,
+    "score": "topk",
+    "topk": 1.0,
+    "train_images": 430
+  },
+  "n_test": 150,
+  "image_auroc": 0.894,
+  "pixel_auroc": 0.7709241165291076,
+  "accuracy_at_threshold": 0.7466666666666667,
+  "threshold": 0.11896030902862549,
+  "mean_infer_ms": NaN
+}

@@ -61,6 +61,15 @@ def load_mask(path: Path, size: int | None = None) -> np.ndarray:
     return mask
 
 
+def native_size(path: Path) -> tuple[int, int]:
+    """(H, W) of the stored image without decoding the pixels."""
+    from PIL import Image
+
+    with Image.open(path) as im:
+        w, h = im.size
+    return h, w
+
+
 def to_gray(img: np.ndarray) -> np.ndarray:
     """RGB uint8 -> float32 grayscale in [0, 1]."""
     if img.ndim == 3:
@@ -78,10 +87,12 @@ def test_items(data_root: Path, category: str, size: int = SIZE):
     for label, sub in ((0, "test/good"), (1, "test/bad")):
         folder = root / sub
         for name in list_images(folder):
-            img = resize_to(load_rgb(folder / name), size)
+            path = folder / name
+            img = resize_to(load_rgb(path), size)
             if label == 1:
-                mask = load_mask(root / "ground_truth" / "bad" / f"{Path(name).stem}.png", size)
+                # native mask: the evaluator up-samples the map to this size
+                mask = load_mask(root / "ground_truth" / "bad" / f"{Path(name).stem}.png")
             else:
-                mask = np.zeros((size, size), np.uint8)
+                mask = np.zeros(native_size(path), np.uint8)
             items.append((name, img, label, mask))
     return items

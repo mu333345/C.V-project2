@@ -1,0 +1,26 @@
+{
+  "category": "cashew",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "ssm",
+    "res": 256,
+    "grid_sizes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "image_score": "topk",
+    "topk_pct": 1.0,
+    "theta": 1.0634820461273193,
+    "max_iter": 4,
+    "width": 32,
+    "mam": false
+  },
+  "n_test": 150,
+  "image_auroc": 0.9346000000000001,
+  "pixel_auroc": 0.21687044242943818,
+  "mean_masked_ratio": 0.0,
+  "mean_infer_ms": 23.19947083791097
+}

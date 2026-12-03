@@ -1,0 +1,26 @@
+{
+  "category": "fryum",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "ssm",
+    "res": 256,
+    "grid_sizes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "image_score": "topk",
+    "topk_pct": 1.0,
+    "theta": 0.6033471822738647,
+    "max_iter": 4,
+    "width": 32,
+    "mam": false
+  },
+  "n_test": 150,
+  "image_auroc": 0.8784,
+  "pixel_auroc": 0.8692439488877336,
+  "mean_masked_ratio": 1.46484375e-05,
+  "mean_infer_ms": 25.131734212239582
+}

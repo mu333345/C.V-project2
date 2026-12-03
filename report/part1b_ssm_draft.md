@@ -1,16 +1,34 @@
 # Part 1 — from template matching to SSM (draft)
 
 Numbers as of **2026-12-04**, six VisA categories, seed 0, shared evaluator
-(`src/common/eval.py`), 448×448 pixel grid.
+(`src/common/eval.py`).
+
+**Pixel protocol = the public benchmark convention**: every anomaly map is
+up-sampled to its own native mask resolution (long side capped at 1024) and
+compared against that mask; pixels are then pooled per category.  Until
+2026-12-04 we squeezed both map and mask to 448x448 instead.  Switching cost us
+nothing but is the correct convention:
+
+| method | pixel AUROC @448 | pixel AUROC native |
+|---|---|---|
+| template difference | 0.8005 | **0.8011** |
+| plain autoencoder | 0.7405 | **0.7410** |
+| SSM | 0.7571 | **0.7577** |
+| SSM + MAM | 0.7580 | **0.7586** |
+
+So the low pixel numbers are **not** an evaluation artefact -- they are what the
+methods actually achieve when trained from scratch on 430-880 images.  Published
+VisA numbers (PatchCore 98.5 pixel, Dinomaly 98.9, RD4AD 90.1) all rely on
+ImageNet-pretrained backbones, which we deliberately do not use in Part 1.
 
 ## 1. Four baselines, one table
 
 | method | image AUROC | pixel AUROC | setting |
 |---|---|---|---|
-| template difference | 0.5665 ± 0.0669 | 0.8005 ± 0.0896 | 1/2/4/8-shot, 72 runs |
-| plain autoencoder (whole-image) | 0.8346 ± 0.0638 | 0.7405 ± 0.2132 | 430–880 normal images |
+| template difference | 0.5665 ± 0.0669 | 0.8011 ± 0.0893 | 1/2/4/8-shot, 72 runs |
+| plain autoencoder (whole-image) | 0.8346 ± 0.0638 | 0.7410 ± 0.2132 | 430–880 normal images |
 | guided AE (memory-bank → reconstruct) | 0.8294 ± 0.0806 | 0.5258 ± 0.3082 | same, ours |
-| **SSM (self-supervised masking)** | **0.8608 ± 0.0554** | **0.7571 ± 0.2748** | same, ours |
+| **SSM (self-supervised masking)** | **0.8608 ± 0.0554** | **0.7577 ± 0.2750** | same, ours |
 
 Per category (SSM):
 
@@ -110,7 +128,7 @@ all six categories retrained (100 epochs, width 32).
 | chewinggum | 0.823 / 0.731 | 0.830 / 0.742 |
 | fryum | 0.878 / 0.869 | **0.913** / 0.872 |
 | pipe_fryum | 0.788 / 0.940 | 0.789 / 0.938 |
-| **mean** | 0.8608 / 0.7571 | **0.8609 / 0.7580** |
+| **mean** | 0.8608 / 0.7577 | **0.8609 / 0.7586** |
 
 Differences are within seed noise (±0.02 per category, ±0.001 on the mean).
 Most likely because in our variant the mask is **already an input channel**, so
