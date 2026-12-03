@@ -1,0 +1,23 @@
+{
+  "category": "candle",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "ssm",
+    "res": 256,
+    "grid_sizes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "theta": 0.30798173728585987,
+    "max_iter": 4,
+    "width": 32
+  },
+  "n_test": 200,
+  "image_auroc": 0.7715,
+  "pixel_auroc": 0.8313719770014572,
+  "mean_masked_ratio": 0.0005303955078125,
+  "mean_infer_ms": 43.83233666419983
+}

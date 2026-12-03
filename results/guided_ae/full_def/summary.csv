@@ -1,0 +1,2 @@
+category,shot,seed,image_auroc,pixel_auroc,bank_patches,mean_candidate_ratio,mean_infer_ms
+candle,0,0,0.495150,0.804940,90117,0.010742,43.89

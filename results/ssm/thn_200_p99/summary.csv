@@ -1,0 +1,3 @@
+category,shot,seed,image_auroc,pixel_auroc,mean_masked_ratio,mean_infer_ms
+candle,0,0,0.880500,0.831812,0.004327,52.08
+cashew,0,0,0.672200,0.226648,0.000025,26.32

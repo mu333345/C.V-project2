@@ -120,11 +120,25 @@ def run_category(cat: str, args, cfg: GuidedConfig) -> dict:
 
     items = load_test_set(root, cat, args.limit)
     images = load_resized([p for p, _, _ in items], RES)
+    
+    # 1) 用 20 张校准图跑一遍，只取原始的 s1 / s2（不关心融合结果）
+    cal_imgs = load_resized([root/cat/"train"/"good"/n for n in calib], RES)
+    cal_outs = [pipeline.predict_one(model, im, bank, cfg) for im in cal_imgs]
+
+    # 2) s1_ref：所有校准图上 S1 的 p99
+    s1_ref = float(np.percentile(np.concatenate([o["s1"].ravel() for o in cal_outs]), 99))
+
+    # 3) s2_ref：只统计 S2 的**非零**像素（mask_outside 会让 S2 大量为 0）
+    nz = [o["s2"][o["s2"] > 0] for o in cal_outs if (o["s2"] > 0).any()]
+    s2_ref = float(np.percentile(np.concatenate(nz), 99)) if nz else 1.0
+
+    refs = (s1_ref, s2_ref)
+    print(f"  [{cat}] calib refs: s1_ref={s1_ref:.4f}  s2_ref={s2_ref:.4f}")
 
     scores, labels, maps, masks, cand_ratios, times = [], [], [], [], [], []
     for (path, label, mask), img in zip(items, images):
         t1 = time.time()
-        out = pipeline.predict_one(model, img, bank, cfg)
+        out = pipeline.predict_one(model, img, bank, cfg, refs)
         times.append((time.time() - t1) * 1000)
         scores.append(out["score"])
         labels.append(label)

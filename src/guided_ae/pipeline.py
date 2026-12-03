@@ -35,6 +35,10 @@ import numpy as np
 
 from .config import GuidedConfig
 
+# 一次性警告用的开关：predict_one 里用 `global` 写它，所以必须在模块级先定义，
+# 否则第一次读取时就是 NameError。
+_WARNED_NORMALISE = False
+
 CODE_TODO_CHECKLIST = [
     "TODO-C1  patch_feature_matrix   -- how (B,C,h,w) becomes an (N,C) patch matrix",
     "TODO-C2  subsample_bank         -- bank sampling: random / coreset / k-means",
@@ -397,7 +401,7 @@ def stage2_residual(model, image_u8: np.ndarray, boxes_px, cfg: GuidedConfig,
 # ===========================================================================
 # TODO-C8 / C9 — 归一化与融合（纯 numpy，可本地测试）
 # ===========================================================================
-def normalize_map(m: np.ndarray, cfg: GuidedConfig) -> np.ndarray:
+def normalize_map(m: np.ndarray, cfg: GuidedConfig, ref=None) -> np.ndarray:
     """把一张分数图压到 [0,1]。
 
     ------------------------------------------------------------------ TODO-C8
@@ -414,11 +418,15 @@ def normalize_map(m: np.ndarray, cfg: GuidedConfig) -> np.ndarray:
     验证：selftest 检查输出在 [0,1]、且两图的峰都保留。
     ------------------------------------------------------------------------
     """
-    ref = np.percentile(m, 99.0) if cfg.fuse_norm == "p99" else m.max()
-    return np.clip(m / (float(ref) + 1e-8), 0.0, 1.0)
+    # ref 为 None 时保持旧行为
+    if ref is None:
+        ref = np.percentile(m, 99.0) if cfg.fuse_norm == "p99" else m.max()
+        return np.clip(m / (float(ref) + 1e-8), 0.0, 1.0)
+        
+    return m/(max(float(ref), 1e-6) + 1e-8 )
 
 
-def fuse_maps(s1: np.ndarray, s2: np.ndarray, cfg: GuidedConfig) -> np.ndarray:
+def fuse_maps(s1: np.ndarray, s2: np.ndarray, cfg: GuidedConfig, refs=None) -> np.ndarray:
     """融合两阶段分数。
 
     ------------------------------------------------------------------ TODO-C9
@@ -435,8 +443,9 @@ def fuse_maps(s1: np.ndarray, s2: np.ndarray, cfg: GuidedConfig) -> np.ndarray:
     验证：selftest 检查 alpha=1 时退化为纯 S1（这是消融对照的锚点）。
     ------------------------------------------------------------------------
     """
+    s1_ref, s2_ref = (None, None) if refs is None else refs
     a = cfg.fuse_alpha
-    return a * normalize_map(s1, cfg) + (1.0 - a) * normalize_map(s2, cfg)
+    return a * normalize_map(s1, cfg, ref=s1_ref) + (1.0 - a) * normalize_map(s2, cfg, ref=s2_ref)
 
 
 # ===========================================================================
@@ -468,10 +477,17 @@ def image_score_from_map(m: np.ndarray, cfg: GuidedConfig) -> float:
 # ===========================================================================
 # 整条管线（编排）
 # ===========================================================================
-def predict_one(model, image_u8: np.ndarray, bank: np.ndarray, cfg: GuidedConfig) -> dict:
+def predict_one(model, image_u8: np.ndarray, bank: np.ndarray, cfg: GuidedConfig, refs=None) -> dict:
     """一张测试图的完整流程。"""
     import cv2
     import torch
+    
+    global _WARNED_NORMALISE
+    if refs is None and not _WARNED_NORMALISE:
+          print("[warn] no calibration refs -> per-image normalisation (scores may saturate)")
+          _WARNED_NORMALISE = True
+
+    s1_ref, s2_ref = (None, None) if refs is None else refs
 
     x = _to_tensor(image_u8[None], cfg.device)
     with torch.inference_mode():
@@ -486,7 +502,7 @@ def predict_one(model, image_u8: np.ndarray, bank: np.ndarray, cfg: GuidedConfig
                            interpolation=cv2.INTER_NEAREST).astype(np.float32)
 
     s2 = stage2_residual(model, image_u8, boxes_px, cfg, cand_mask)       # C6/C7
-    fused = fuse_maps(s1, s2, cfg)                                        # C8/C9
+    fused = fuse_maps(s1, s2, cfg, refs)                          # C8/C9
 
     # ------------------------------------------------------------------ TODO-C10
     # 整体编排也可以改：例如
@@ -499,7 +515,7 @@ def predict_one(model, image_u8: np.ndarray, bank: np.ndarray, cfg: GuidedConfig
         "s1": s1,
         "s2": s2,
         "score": image_score_from_map(fused, cfg),
-        "score_s1_only": image_score_from_map(normalize_map(s1, cfg), cfg),
+        "score_s1_only": image_score_from_map(normalize_map(s1,cfg ,ref=s1_ref), cfg),
         "n_candidates": len(boxes_px),
         "candidate_ratio": float(mask_patch.mean()),
         "threshold_similarity": thr,

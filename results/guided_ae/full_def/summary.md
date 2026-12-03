@@ -1,0 +1,12 @@
+# Guided AE — full_def
+
+config: `{"feature_level": 2, "bank_norm": "l2", "similarity": "cosine", "bank_ratio": 0.1, "bank_seed": 0, "candidate_mode": "pct", "candidate_pct": 1.0, "candidate_threshold": 1.0, "window_margin": 1.0, "min_window": 64, "mask_outside_candidate": true, "fuse_alpha": 0.5, "fuse_norm": "p99", "image_score": "topk", "image_topk_pct": 1.0, "use_crop_ae": false, "res": 256, "device": "cuda", "seed": 0}`
+
+| metric | value |
+|---|---|
+| image AUROC | 0.4951 ± 0.0000 |
+| pixel AUROC | 0.8049 ± 0.0000 |
+
+| category | image AUROC | pixel AUROC | candidates | ms/img |
+|---|---|---|---|---|
+| candle | 0.4951 | 0.8049 | 1.07% | 44 |

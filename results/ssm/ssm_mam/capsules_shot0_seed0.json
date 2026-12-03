@@ -1,0 +1,26 @@
+{
+  "category": "capsules",
+  "shot": 0,
+  "seed": 0,
+  "config": {
+    "model": "ssm",
+    "res": 256,
+    "grid_sizes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "image_score": "topk",
+    "topk_pct": 1.0,
+    "theta": 0.8565767407417297,
+    "max_iter": 4,
+    "width": 32,
+    "mam": true
+  },
+  "n_test": 160,
+  "image_auroc": 0.8105,
+  "pixel_auroc": 0.9213952620814247,
+  "mean_masked_ratio": 0.0,
+  "mean_infer_ms": 28.512734174728394
+}

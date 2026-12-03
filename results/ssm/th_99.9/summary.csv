@@ -1,0 +1,2 @@
+category,shot,seed,image_auroc,pixel_auroc,mean_masked_ratio,mean_infer_ms
+candle,0,0,0.771500,0.831372,0.000530,43.83

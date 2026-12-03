@@ -1,0 +1,2 @@
+category,shot,seed,image_auroc,pixel_auroc,mean_masked_ratio,mean_infer_ms
+cashew,0,0,0.551400,0.222896,0.000380,34.93
