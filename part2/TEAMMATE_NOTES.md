@@ -9,8 +9,9 @@
 
 | 方法 | image AUROC | pixel AUROC | 说明 |
 |---|---|---|---|
-| template difference（Part 1） | 0.5665 ± 0.0669 | 0.8005 ± 0.0896 | 1/2/4/8-shot，72 runs |
-| conv. autoencoder（可选扩展） | 0.8346 ± 0.0638 | 0.7405 ± 0.2132 | 全量 normal 训练集，非 few-shot |
+| template difference（Part 1） | 0.5665 ± 0.0669 | 0.8011 ± 0.0893 | 1/2/4/8-shot，72 runs |
+| conv. autoencoder（可选扩展） | 0.8346 ± 0.0638 | 0.7410 ± 0.2132 | 全量 normal 训练集，非 few-shot |
+| SSM（自监督掩码，Part 1 最终版） | 0.8608 ± 0.0554 | 0.7577 ± 0.2750 | 全量 normal 训练集，非 few-shot |
 | **AnomalyDINO 1-shot** | **0.946 ± 0.008** | **0.978 ± 0.001** | 1 张参考图 |
 | AnomalyDINO 2-shot | 0.953 ± 0.005 | 0.979 ± 0.001 | |
 | AnomalyDINO 4-shot | 0.961 ± 0.004 | 0.981 ± 0.000 | |

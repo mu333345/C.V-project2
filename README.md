@@ -15,8 +15,9 @@ a test image is OK or NG and localise the defect.
 
 | method | image AUROC | pixel AUROC | setting |
 |---|---|---|---|
-| template difference | 0.5665 ± 0.0669 | 0.8005 ± 0.0896 | 1/2/4/8-shot, 72 runs |
-| conv. autoencoder (top-1% score) | 0.8346 ± 0.0638 | 0.7405 ± 0.2132 | full normal training set |
+| template difference | 0.5665 ± 0.0669 | 0.8011 ± 0.0893 | 1/2/4/8-shot, 72 runs |
+| conv. autoencoder (top-1% score) | 0.8346 ± 0.0638 | 0.7410 ± 0.2132 | full normal training set |
+| SSM, self-supervised masking | 0.8608 ± 0.0554 | 0.7577 ± 0.2750 | full normal training set |
 | AnomalyDINO, 1-shot | 0.9461 ± 0.0081 | 0.9776 ± 0.0006 | 1 reference image |
 | **AnomalyDINO, 8-shot** | **0.9662 ± 0.0056** | **0.9820 ± 0.0002** | 8 reference images |
 
