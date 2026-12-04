@@ -170,6 +170,10 @@ the pixel-level score: `mean_top1p` only needs a few patches to be far from the 
 * **Audit.** `python scripts/verify_part2.py` re-checks every item of this section (references,
   12 configurations, per-category metrics, table cells vs raw metrics, efficiency fields,
   figures, patches) and currently reports 25/25 checks passed.
+* **Cross-check with the course evaluator.** `scripts/eval_shared.py` re-scores the stored maps
+  with the shared `src/common/eval.py` (native masks, ≤1024 px). All 12 configurations reproduce
+  the official numbers **exactly** (max |difference| of the per-shot means = 0.0000 for both image
+  and pixel AUROC); the per-configuration results are in `metrics_shared_seed=*.json`.
 
 ## 5. Sources used (for the report's citations)
 

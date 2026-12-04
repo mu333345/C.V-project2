@@ -1,0 +1,38 @@
+{
+  "shot": 2,
+  "seed": 1,
+  "objects": {
+    "candle": {
+      "image_auroc": 92.91999999999999,
+      "pixel_auroc": 98.24119111786327,
+      "n_images": 200
+    },
+    "capsules": {
+      "image_auroc": 97.38333333333333,
+      "pixel_auroc": 95.15777502544755,
+      "n_images": 160
+    },
+    "cashew": {
+      "image_auroc": 93.22,
+      "pixel_auroc": 99.12134156065832,
+      "n_images": 150
+    },
+    "chewinggum": {
+      "image_auroc": 98.28,
+      "pixel_auroc": 99.54440469419828,
+      "n_images": 150
+    },
+    "fryum": {
+      "image_auroc": 97.98,
+      "pixel_auroc": 96.85563447947483,
+      "n_images": 150
+    },
+    "pipe_fryum": {
+      "image_auroc": 95.08,
+      "pixel_auroc": 99.07832632727607,
+      "n_images": 150
+    }
+  },
+  "mean_image_auroc": 95.81055555555555,
+  "mean_pixel_auroc": 97.99977886748638
+}
