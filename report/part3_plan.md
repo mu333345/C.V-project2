@@ -1,0 +1,238 @@
+# Part 3 实现方案
+
+**目标**：针对 Part 2（AnomalyDINO）的一个具体失败模式，做一个有文献依据、可消融、符合课程约束的改进。
+
+课程约束（PDF 5.3）：只做一个方向；backbone 冻结；与未改动的 Part 2 同协议对比；若不提升，须用受控实验解释。
+
+---
+
+## 1. 失败模式（全部为我们在六类 VisA 上的实测）
+
+数据：8-shot、seed 0、960 张测试图，`part2/results_VisA/.../anomaly_maps/seed=0` 保存的 32×35 patch 距离图。
+
+### 1.1 缺陷本身"看得见"——不是表征失败
+
+| 类别 | 缺陷最远 patch | 背景 p90 | 比值 | 缺陷是否是全图最远 patch（中位数） |
+|---|---|---|---|---|
+| candle | 0.272 | 0.058 | **4.97×** | 是（100%） |
+| capsules | 0.302 | 0.074 | 4.03× | 是 |
+| cashew | 0.261 | 0.056 | 4.81× | 是 |
+| chewinggum | 0.485 | 0.070 | 6.41× | 是 |
+| fryum | 0.344 | 0.047 | 6.92× | 是 |
+| pipe_fryum | 0.401 | 0.065 | 5.87× | 是 |
+
+**图内对比 4–7 倍**，且缺陷 patch 通常就是该图距离最大的 patch。
+
+### 1.2 但 top-1% 聚合把名额给了"背景类高响应"
+
+`mean(top 1%)` 在 1120 个 patch 里只取 11 个。统计这 11 个里有多少落在 GT 上：
+
+| 类别 | 被检出的图（score≥thr） | 被漏检的图 |
+|---|---|---|
+| candle | 0.718 | **0.277** |
+| cashew | 0.693 | **0.425** |
+| chewinggum | 0.938 | 0.405 |
+| fryum | 0.694 | 0.424 |
+
+即便是**被检出**的图，也有 6–50% 的"最高响应 patch"不在缺陷上。
+
+### 1.3 换任何聚合统计量都救不回来（反证：不是单纯聚合问题）
+
+| 统计量 | 六类均值 image AUROC |
+|---|---|
+| **top-1%（官方）** | **0.9623** |
+| top-0.5% | 0.9644 |
+| top-2% | 0.9569 |
+| max | 0.9562 |
+| peak − median | 0.9537 |
+| 面积型 `count>τ` | 0.9095 |
+
+最优也只有 +0.002，max 明显更差。
+
+### 1.4 直接证据：高响应对应"亮的地方"
+
+对**正常图**统计每个 patch 的距离与图像亮度的关系（Spearman）：
+
+| 类别 | corr(距离, HSV-V) | 距离前 1% 的平均亮度 | 全图平均亮度 | 比值 |
+|---|---|---|---|---|
+| **candle** | **0.73** | 222 | 121 | **1.83×** |
+| cashew | 0.33 | 161 | 64 | 2.52× |
+| chewinggum | 0.51 | 163 | 71 | 2.29× |
+| fryum | 0.33 | 230 | 149 | 1.53× |
+| pipe_fryum | 0.27 | 156 | 33 | 4.60× |
+| capsules | −0.05 | 133 | 140 | 0.96 |
+
+> 注：进一步用"局部高光强度"（V − 大尺度局部均值）计算时相关性变弱（candle 0.28、cashew −0.21），
+> 说明驱动距离的是**绝对亮度/明暗分布**，而不只是"尖锐镜面点"。cashew/chewinggum 的负相关意味着**阴影**同样会触发响应。
+> 因此本方案的表述是"**光照（高光与阴影）**"，而不是狭义的"镜面高光"。
+
+### 1.5 失败模式的完整陈述
+
+> **AnomalyDINO 在 VisA 上并不是"找不到缺陷"，而是"正常样本的光照变化会生成与缺陷同量级的响应"。**
+> 图内分离良好（4–7×），跨图却重叠：一部分正常图的亮度/阴影 patch 距离与真实缺陷相当。
+> 因此既不能靠调聚合统计量解决（实测全部不如 top-1%），也不能只靠"取最大"（max 更差）。
+
+---
+
+## 2. 文献佐证（原文）
+
+### 2.1 光照/高光会污染"正常"表征
+
+**Physics- and Statistics-Guided Normal Subspace Purification**（IET Image Processing, 2026, DOI 10.1049/ipr2.70493）
+
+> "specular reflection regions generally exhibit **higher brightness** values compared with surrounding object regions …
+> identify potential highlight regions based on image intensity information and **suppress their corresponding feature
+> responses in the deep feature space**."
+>
+> 摘要："covariance estimation can be affected by imaging disturbances and augmentation artifacts, resulting in an
+> inaccurate normal subspace … improvements are particularly evident for industrial categories with **strong specular
+> reflections**."
+
+→ 与我们 1.4 的亮度相关性（candle ρ=0.73）**直接吻合**。
+
+**Revisiting Patch-Based Anomaly Detection via Anti-Aliasing Segmentation and Distribution-Aware Memory Refinement**（IEEE Access 2026）
+
+> "even training images manually screened to be defect-free inevitably introduce noise perturbations … giving rise to
+> **pseudo-anomalous patches**, which, if indiscriminately incorporated into the memory bank, can **pollute the nominal
+> feature distribution**. Such contamination causes an **overlap between normal and anomalous patterns** in the embedding
+> space, thereby blurring the decision boundary."
+
+→ 正是我们 1.5 描述的"跨图重叠"。
+
+**TPCR-AD**（IEEE EICARS 2026）
+
+> "they still tend to produce **scattered noise and discontinuous anomaly responses** under complex textures,
+> **local specular reflections**, and boundary perturbations."
+
+**Generative AI-Driven Robustness Enhancement …**（ACM AIAAS 2026）
+
+> "anomaly detection models are prone to **misidentifying normal physical shadows or reflections as defects**, leading to
+> **high-frequency false positives**."
+
+### 2.2 只用最后一层会丢局部细节（与光照问题叠加）
+
+**SubspaceAD**（CVPR 2026, arXiv 2602.23013）Table 3（4-shot）
+
+| 层聚合 | VisA I-AUROC |
+|---|---|
+| 只用最后一层 | **89.1** |
+| 末 7 层（34–40）平均 | 更好但次优 |
+| **中间 7 层（22–28）平均** | **94.7** |
+
+> "Intermediate layers in DINOv2 contain a mix of semantic and structural information, whereas **the deepest layers tend
+> to collapse local detail** into category-level abstractions."
+
+### 2.3 关于聚合：我们的实测与原文一致
+
+**AnomalyDINO**（WACV 2025）补充材料 Table 10（VisA，图像级 AUROC）
+
+| q | 1-shot | 2-shot | 4-shot |
+|---|---|---|---|
+| **mean(H0.01(D))** | **85.6** | **88.3** | **91.3** |
+| max(D) | 82.4 | 88.4 | 91.6 |
+| max(A) | 80.5 | 86.8 | 90.5 |
+
+→ 原文自己的表也显示 **VisA 上 top-1% 优于 max**，与我们 1.3 的结论一致。**这解释了 max 为什么救不了我们，也说明不必再往这个方向投入。**
+
+### 2.4 旋转增强的双刃性
+
+AnomalyDINO 补充材料 Fig.13 段：
+
+> "**rotations of nominal samples may falsely reduce the distance** between those patches depicting bent connectors and the
+> nominal memory bank M … This highlights the importance of carefully designing the pre- and postprocessing pipeline
+> **for each object/product** considered."
+
+→ 我们六类里 candle / chewinggum 的朝向固定，8 旋转可能反而有害，作为受控实验。
+
+---
+
+## 3. 方案
+
+### 3.1 主改动（Part 3 贡献）：光照感知的特征抑制（training-free）
+
+**一句话**：在**不训练、不改 backbone** 的前提下，用一个只依赖亮度的"光照先验"把高光/阴影 patch 从"正常记忆库"与"测试打分"中**对称地**抑制掉，从而消除 1.5 中的跨图重叠。
+
+**依据**：IET IP 2026 的 physics-guided specular filtering（SF）；TPCR-AD 对"局部镜面反射产生零散高响应"的诊断。
+
+**具体步骤**（全部在推理阶段，可复现）：
+
+1. **光照图**：对每张图取 HSV 的 V 通道；用 `H = clip(V − GaussianBlur(V, σ_loc), 0)` 得到局部高光强度，
+   同时用 `S_ = clip(GaussianBlur(V, σ_loc) − V, 0)` 得到局部阴影强度（覆盖 1.4 中 cashew/chewinggum 的负相关现象）。
+2. **投影到 patch 网格**：按官方做法用 **max-pooling**（只要 patch 内有一个像素是强高光/阴影，该 token 就被标记）。
+3. **阈值自适应**：`τ` 取**每张图**的 H（或 S_）的某个分位（如 90–95 分位），与 IET 的"按图百分位而非固定阈值"一致。
+4. **软抑制**：
+   - 建库时：把被标记的 reference patch **从记忆库中剔除**（或对其特征做缩放 `f ← f·(1−β)`）；
+   - 测试时：对同一规则标记的 patch，**其对异常分的贡献打折**（距离乘 `(1−β)`，或直接置为 0 不参与 top-1%）。
+   - `β ∈ [0,1]` 与分位 `p` 作为两个超参，只在**校准集**（20 张正常图）上选定，**不使用测试标签**。
+5. 其余完全沿用 Part 2（同一 splits、同一评估、top-1% 聚合）。
+
+**为什么它是"一个"改进**：只有一条新机制（光照先验抑制），其余全部冻结；`β=0` 时严格退化为 Part 2，因此可以给出干净的消融对照。
+
+### 3.2 备选/后续（不作为本次贡献，只作对照或 fallback）
+
+| 备选 | 依据 | 何时启用 |
+|---|---|---|
+| 中间层分数级融合（ViT-S 的 ~3–9 层） | SubspaceAD CVPR 2026（+5.6 VisA） | 若 3.1 提升 < 0.5 个点 |
+| 测试 patch 分数传播 `s ← (1−α)s⁰ + αPs` | TPCR-AD（孤立噪声压制） | 若 3.1 只改善 image 不改善 pixel |
+| 记忆库离群剔除（NND/LOF + 偏度峰度门控） | IEEE Access 2026 | 若 3.1 的抑制过度导致漏检 |
+
+---
+
+## 4. 实验设计
+
+### 4.1 对照（同一协议）
+
+| 编号 | 配置 | 目的 |
+|---|---|---|
+| P2 | 官方 AnomalyDINO（8-shot, seeds 0/1/2） | 基线 |
+| **P3** | P2 + 光照抑制（β/p 固定） | 主结果 |
+| A1 | β=0（严格退化） | 验证实现等价性 |
+| A2 | 只抑制测试端 / 只抑制建库端 / 两端都抑制 | 定位增益来源 |
+| A3 | 只抑制高光 / 只抑制阴影 / 两者 | 验证 1.4 的机制分析 |
+| A4 | p ∈ {90, 95, 99}，β ∈ {0.5, 1.0} | 超参敏感性 |
+| A5 | 关掉旋转增强（`--preprocess informed`） | 与 2.4 对照 |
+| A6 | 中间层融合（备选） | 若主方案不足 |
+
+### 4.2 指标（课程要求）
+
+- image AUROC（主）、pixel AUROC、每类 + 六类等权平均
+- 每个 (shot, seed) 的 mean ± std；**与 Part 2 使用完全相同的参考图**（`references.jsonl`）
+- 效率：单图推理时间、峰值 GPU 显存（同设备、说明分辨率与是否含特征提取）
+- 定性：5 个困难样例（输入 / GT / 热图），并说明失败原因
+
+### 4.3 成本
+
+| 项 | 时间 |
+|---|---|
+| 改造 inference（加光照图与抑制） | 半天 |
+| 单配置六类跑完（8-shot, 1 seed） | ~15 min |
+| 完整对照 A1–A6（6 配置 × 3 seeds） | 约 4–5 小时（可挂后台） |
+
+---
+
+## 5. 预期效果与判据
+
+| 项目 | 依据 | 预期 |
+|---|---|---|
+| image AUROC（六类均值） | 文献中高光/记忆库纯化类工作提升 ~1–3 点；我们的六类里 candle（ρ=0.73）受影响最大 | **0.962 → 0.97–0.98**（seed 0）；candle 单类提升最明显 |
+| pixel AUROC | 抑制后背景响应下降，缺陷区相对更突出 | 0.978 → 0.98–0.985（较小） |
+| 正常图的 FP 数（固定阈值） | 直接作用于 1.4 的机制 | candle 5% FPR 下的误报/漏检结构改善 |
+| 风险 | 若高光 patch 与缺陷重叠（如缺陷本身在高光区）→ 抑制会伤及真缺陷 | 需用 A2/A3 检查；若 image 提升但 pixel 下降，说明抑制过度，需降 β |
+
+**判据**：
+- **成功**：image AUROC 提升 ≥ 0.005 且 pixel 不下降 → 作为 Part 3 主结果
+- **部分成功**：只提升 image → 仍可接受，需在报告中解释（定位未被改善的原因）
+- **失败**：无可测量提升 → 按课程要求，用 A2–A5 的受控实验说明"光照抑制在 kNN 记忆库范式下无效"，并给出机制解释
+
+---
+
+## 6. 与 Part 2 的关系（报告叙事）
+
+```
+Part 1（从零训练）→ image 0.861 / pixel 0.758
+Part 2（冻结 DINOv2）→ image 0.966 / pixel 0.982
+Part 3（光照抑制）  → 目标 image ≥ 0.97，并解释"为什么剩下的错误来自光照与聚合的交互"
+```
+
+核心论点：**Part 2 的上限不是由"能不能看见缺陷"决定，而是由"正常样本里有多少东西长得像缺陷"决定**；
+我们的证据链（图内 4–7× 对比 + 跨图重叠 + 亮度相关 ρ=0.73 + 聚合消融全部失败）完整支撑这一点。

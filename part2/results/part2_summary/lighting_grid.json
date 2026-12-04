@@ -1,0 +1,268 @@
+[
+  {
+    "mode": "none",
+    "p": 0.0,
+    "beta": 0.0,
+    "image_auroc": {
+      "candle": 0.9307,
+      "capsules": 0.9741666666666666,
+      "cashew": 0.9508,
+      "chewinggum": 0.9892,
+      "fryum": 0.97,
+      "pipe_fryum": 0.9588,
+      "MEAN": 0.9622777777777777
+    }
+  },
+  {
+    "mode": "high",
+    "p": 90.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9172,
+      "capsules": 0.9596666666666666,
+      "cashew": 0.9298,
+      "chewinggum": 0.9772,
+      "fryum": 0.9586,
+      "pipe_fryum": 0.8928,
+      "MEAN": 0.9392111111111111
+    }
+  },
+  {
+    "mode": "high",
+    "p": 90.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9143,
+      "capsules": 0.9516666666666667,
+      "cashew": 0.9124,
+      "chewinggum": 0.9684,
+      "fryum": 0.9433999999999999,
+      "pipe_fryum": 0.7864,
+      "MEAN": 0.9127611111111111
+    }
+  },
+  {
+    "mode": "high",
+    "p": 95.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9289000000000001,
+      "capsules": 0.9651666666666666,
+      "cashew": 0.9440000000000001,
+      "chewinggum": 0.9758,
+      "fryum": 0.9622,
+      "pipe_fryum": 0.9321999999999999,
+      "MEAN": 0.9513777777777778
+    }
+  },
+  {
+    "mode": "high",
+    "p": 95.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9287000000000001,
+      "capsules": 0.963,
+      "cashew": 0.94,
+      "chewinggum": 0.9722,
+      "fryum": 0.9604,
+      "pipe_fryum": 0.923,
+      "MEAN": 0.9478833333333334
+    }
+  },
+  {
+    "mode": "high",
+    "p": 99.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9309999999999999,
+      "capsules": 0.973,
+      "cashew": 0.9498,
+      "chewinggum": 0.9876,
+      "fryum": 0.9728000000000001,
+      "pipe_fryum": 0.9503999999999999,
+      "MEAN": 0.9607666666666667
+    }
+  },
+  {
+    "mode": "high",
+    "p": 99.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9309999999999999,
+      "capsules": 0.973,
+      "cashew": 0.9488,
+      "chewinggum": 0.9872,
+      "fryum": 0.9734,
+      "pipe_fryum": 0.946,
+      "MEAN": 0.9598999999999999
+    }
+  },
+  {
+    "mode": "shadow",
+    "p": 90.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9359,
+      "capsules": 0.969,
+      "cashew": 0.9611999999999999,
+      "chewinggum": 0.9843999999999999,
+      "fryum": 0.9652,
+      "pipe_fryum": 0.9512,
+      "MEAN": 0.96115
+    }
+  },
+  {
+    "mode": "shadow",
+    "p": 90.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9359,
+      "capsules": 0.9676666666666667,
+      "cashew": 0.9606,
+      "chewinggum": 0.9832,
+      "fryum": 0.9636,
+      "pipe_fryum": 0.9480000000000001,
+      "MEAN": 0.959827777777778
+    }
+  },
+  {
+    "mode": "shadow",
+    "p": 95.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9321,
+      "capsules": 0.9721666666666666,
+      "cashew": 0.9554,
+      "chewinggum": 0.9894000000000001,
+      "fryum": 0.964,
+      "pipe_fryum": 0.9534,
+      "MEAN": 0.9610777777777777
+    }
+  },
+  {
+    "mode": "shadow",
+    "p": 95.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9321,
+      "capsules": 0.9720000000000001,
+      "cashew": 0.9560000000000001,
+      "chewinggum": 0.9892000000000001,
+      "fryum": 0.9637999999999999,
+      "pipe_fryum": 0.9518,
+      "MEAN": 0.9608166666666668
+    }
+  },
+  {
+    "mode": "shadow",
+    "p": 99.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9311,
+      "capsules": 0.9741666666666666,
+      "cashew": 0.9516,
+      "chewinggum": 0.9894000000000001,
+      "fryum": 0.9698,
+      "pipe_fryum": 0.9576,
+      "MEAN": 0.9622777777777779
+    }
+  },
+  {
+    "mode": "shadow",
+    "p": 99.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9311,
+      "capsules": 0.9741666666666666,
+      "cashew": 0.9518,
+      "chewinggum": 0.9894000000000001,
+      "fryum": 0.9698,
+      "pipe_fryum": 0.9572,
+      "MEAN": 0.9622444444444445
+    }
+  },
+  {
+    "mode": "both",
+    "p": 90.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9276,
+      "capsules": 0.962,
+      "cashew": 0.9518,
+      "chewinggum": 0.9723999999999999,
+      "fryum": 0.9626,
+      "pipe_fryum": 0.9221999999999999,
+      "MEAN": 0.9497666666666666
+    }
+  },
+  {
+    "mode": "both",
+    "p": 90.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9271,
+      "capsules": 0.9585,
+      "cashew": 0.9431999999999999,
+      "chewinggum": 0.9634,
+      "fryum": 0.9610000000000001,
+      "pipe_fryum": 0.8992,
+      "MEAN": 0.9420666666666667
+    }
+  },
+  {
+    "mode": "both",
+    "p": 95.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9297,
+      "capsules": 0.9721666666666666,
+      "cashew": 0.9578,
+      "chewinggum": 0.9782,
+      "fryum": 0.9638000000000001,
+      "pipe_fryum": 0.946,
+      "MEAN": 0.9579444444444444
+    }
+  },
+  {
+    "mode": "both",
+    "p": 95.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9294,
+      "capsules": 0.9718333333333333,
+      "cashew": 0.9570000000000001,
+      "chewinggum": 0.974,
+      "fryum": 0.9638000000000001,
+      "pipe_fryum": 0.9404000000000001,
+      "MEAN": 0.9560722222222223
+    }
+  },
+  {
+    "mode": "both",
+    "p": 99.0,
+    "beta": 0.5,
+    "image_auroc": {
+      "candle": 0.9297,
+      "capsules": 0.9746666666666666,
+      "cashew": 0.9522,
+      "chewinggum": 0.9867999999999999,
+      "fryum": 0.9690000000000001,
+      "pipe_fryum": 0.9538,
+      "MEAN": 0.9610277777777778
+    }
+  },
+  {
+    "mode": "both",
+    "p": 99.0,
+    "beta": 1.0,
+    "image_auroc": {
+      "candle": 0.9297,
+      "capsules": 0.9746666666666666,
+      "cashew": 0.9524,
+      "chewinggum": 0.9854,
+      "fryum": 0.9690000000000001,
+      "pipe_fryum": 0.9530000000000001,
+      "MEAN": 0.9606944444444445
+    }
+  }
+]
