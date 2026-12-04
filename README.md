@@ -8,7 +8,7 @@ a test image is OK or NG and localise the defect.
 |---|---|---|
 | Part 1 | template difference (classical baseline) | ✅ done |
 | Part 1 (optional) | convolutional autoencoder | ✅ done |
-| Part 2 | AnomalyDINO (DINOv2 patch features + kNN) | in progress |
+| Part 2 | AnomalyDINO (DINOv2 patch features + kNN) | ✅ done (1/2/4/8-shot, seeds 0-2) |
 | Part 3 | one improvement over AnomalyDINO | planned |
 
 ## Results so far (VisA, six categories, seeds 0/1/2)
@@ -17,6 +17,8 @@ a test image is OK or NG and localise the defect.
 |---|---|---|---|
 | template difference | 0.5665 ± 0.0669 | 0.8005 ± 0.0896 | 1/2/4/8-shot, 72 runs |
 | conv. autoencoder (top-1% score) | 0.8346 ± 0.0638 | 0.7405 ± 0.2132 | full normal training set |
+| AnomalyDINO, 1-shot | 0.9461 ± 0.0081 | 0.9776 ± 0.0006 | 1 reference image |
+| **AnomalyDINO, 8-shot** | **0.9662 ± 0.0056** | **0.9820 ± 0.0002** | 8 reference images |
 
 The autoencoder is *not* a few-shot method — it is trained on 430–880 normal
 images per category (see `src/baseline_ae/run.py`). It is reported as a separate
@@ -27,6 +29,34 @@ the difference map localises defects, while the image-level decision collapses
 (0.57) because pose, layout, scale and illumination changes dominate the
 response. `report/part1_draft.md` analyses this in detail, with 24 failure-case
 panels in `report/assets/cases/`.
+
+
+## Part 2 — AnomalyDINO (done)
+
+Official AnomalyDINO (DINOv2 ViT-S/14, 448 px, agnostic preprocessing) on the same six
+categories and the same frozen splits, 1/2/4/8 shots x seeds 0/1/2:
+
+| shots | image AUROC | pixel AUROC | inference (s/img) | peak GPU |
+|---|---|---|---|---|
+| 1 | 0.9461 ± 0.0081 | 0.9776 ± 0.0006 | 0.098 | 121.5 MB |
+| 2 | 0.9532 ± 0.0047 | 0.9792 ± 0.0007 | 0.160 | 121.5 MB |
+| 4 | 0.9614 ± 0.0040 | 0.9809 ± 0.0003 | 0.212 | 121.5 MB |
+| 8 | 0.9662 ± 0.0056 | 0.9820 ± 0.0002 | 0.333 | 121.5 MB |
+
+Protocol checks (not assumptions):
+
+* references identical to splits/refs_shot*_seed*.json — **72/72 selections match**;
+* calibration images identical to splits/calib_indices.json — **6/6 categories**, never used as references;
+* image AUROC recomputed with src/common/eval.py reproduces the official evaluator bit-for-bit
+  (e.g. 4-shot seed 1 cashew: 92.52 = 92.52); pixel AUROC on the native(≤1024) protocol agrees within 0.05 pt;
+* scores are never rescaled per test image, no test labels used for tuning.
+
+Where it fails: candle (0.900 at 1-shot) and pipe_fryum (0.922) — thin/edge defects that a 32x32
+patch grid cannot resolve; five concrete failure cases (3 missed defects, 2 false alarms) with
+heatmaps in part2/PART2_RESULTS.md.
+
+Read next: part2/TEAMMATE_NOTES.md (1-page summary for the team), part2/PART2_RESULTS.md
+(full report), part2/ONBOARDING_CN.md (30-minute setup), part2/scripts/verify_part2.py (25 checks).
 
 ## Protocol — shared by every method
 
@@ -121,6 +151,20 @@ $PY -m src.baseline_ae.run --mode eval --device cuda \
 ```
 
 Report assets (tables, curves, failure panels): `$PY scripts/export_assets.py`.
+
+
+## Reproducing Part 2
+
+`ash
+cd part2
+python scripts/run_part2.py --shots 1 2 4 8 --seeds 0 1 2 --no-segm   # inference + image AUROC
+python scripts/eval_pixel.py --shots 1 2 4 8 --seeds 0 1 2            # pixel AUROC
+python scripts/aggregate_part2.py --shots 1 2 4 8                     # tables + efficiency
+python scripts/verify_part2.py                                        # 25/25 checks
+`
+
+Part 2 uses the same splits/ as Part 1 (it does not resample references), so the numbers above
+are directly comparable to the template and autoencoder rows.
 
 ## Environment notes
 
