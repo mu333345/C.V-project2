@@ -76,6 +76,44 @@ q   = mean( top-k%(S) ),  k = 0.5
 - capsules +0.85、pipe_fryum +0.43、cashew +0.16
 - chewinggum −0.38、fryum −0.09（原本已饱和 0.98–0.99，略降）
 
+### 3.1 显著性检验（图级配对 bootstrap）
+
+上表的 ± 是 **3 个 seed 之间的离散度**，不能当作显著性证据：seed 配对检验 n=3，
+双侧符号检验能达到的最小 p 就是 0.25。因此在**图级**做配对 bootstrap。
+
+**做法**：每个类别的测试图有放回重采样（B=10000）；同一次重采样同时喂给两个打分器，
+且三个 seed 共用同一重采样（配对）。每次重算 image AUROC，记
+Δ = AUROC_support − AUROC_baseline；总体统计量 = 六类 Δ 的均值，**与上表定义完全一致**。
+AUROC 用成对比较矩阵精确计算（等价于 sklearn，见 `scripts/bootstrap_part3.py`）。
+换 5 个随机种子复核，p 的波动 < 0.005，结论稳定。
+
+| 类别 | n（正常/异常） | Δ | 95% CI | P(Δ≤0) |
+|---|---|---|---|---|
+| **candle** | 100/100 | **+0.0226** | [+0.0076, +0.0396] | **0.001** |
+| capsules | 60/100 | +0.0086 | [−0.0041, +0.0222] | 0.091 |
+| pipe_fryum | 50/100 | +0.0043 | [−0.0050, +0.0150] | 0.192 |
+| cashew | 50/100 | +0.0017 | [−0.0163, +0.0193] | 0.419 |
+| fryum | 50/100 | −0.0009 | [−0.0108, +0.0085] | 0.585 |
+| chewinggum | 50/100 | −0.0038 | [−0.0106, +0.0004] | 0.955 |
+| **总体（六类均值）** | — | **+0.0054** | **[+0.0003, +0.0107]** | **p = 0.037**（双侧） |
+
+**结论：总体显著，但显著性完全来自 candle。**
+
+- **去掉 candle**：Δ = +0.0020，95% CI [−0.0032, +0.0072]，**p = 0.46（不显著）**。
+  其余五个留一法都在 +0.005~+0.007、p<0.05，但那只因为 candle 还在里面。
+- 逐 seed：seed 0 p=0.047、seed 1 **p=0.16**、seed 2 p=0.048 —— 单看任一 seed 都不稳。
+- chewinggum 的 Δ 上界是 +0.0004，**已接近显著变差**（双侧 p≈0.09）：该类别原本已饱和
+  （0.989），空间平滑只会把少数孤立真异常的平均分拉低。
+
+因此本文将其定位为**类别依赖的改进**（对"基线最差、缺陷成片"的类别有效），而不是通用增益，
+并如实报告 chewinggum 上的轻微退化。报告中的准确写法：
+
+> 空间支撑打分在总体上带来小幅提升（+0.0054，95% bootstrap CI [+0.0003, +0.011]，
+> p = 0.037），但该提升高度集中于 candle 一类（+0.023，p < 0.01）；剔除 candle 后增益
+> 降为 +0.002（CI [−0.003, +0.007]），不再显著。
+
+完整数值见 `part2/results/part2_summary/part3_bootstrap.json`。
+
 ---
 
 ## 4. 消融（seed 0，六类均值）
@@ -127,6 +165,11 @@ cd part2
 M=results_VisA/dinov2_vits14_448/8-shot_preprocess=agnostic/anomaly_maps
 python scripts/spatial_support_score.py --maps-root $M --seeds 0 1 2 \
        --out results/part2_summary/part3_score.json
+
+# 3.1 的显著性检验（约 3 秒，B=10000）
+python scripts/bootstrap_part3.py --maps-root $M --seeds 0 1 2 --B 10000 \
+       --out results/part2_summary/part3_bootstrap.json
 ```
 
-输出包含每个变体、每个类别、每个 seed 的 AUROC，可直接生成报告表格。
+`spatial_support_score.py` 的输出包含每个变体、每个类别、每个 seed 的 AUROC，可直接生成报告表格；
+`bootstrap_part3.py` 的输出包含每类/总体 Δ 的 CI 与 p 值、留一法、逐 seed 结果。
