@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "cat": "pipe_fryum",
+      "split": "bad",
+      "name": "027.JPG",
+      "score": 0.1590716906569221,
+      "threshold": 0.2457026384093543
+    },
+    {
+      "cat": "candle",
+      "split": "bad",
+      "name": "035.JPG",
+      "score": 0.11880602619864723,
+      "threshold": 0.1773058398203416
+    },
+    {
+      "cat": "chewinggum",
+      "split": "bad",
+      "name": "033.JPG",
+      "score": 0.1239435722430547,
+      "threshold": 0.1649347270528475
+    },
+    {
+      "cat": "cashew",
+      "split": "good",
+      "name": "367.JPG",
+      "score": 0.18526042252779007,
+      "threshold": 0.14376942485570907
+    },
+    {
+      "cat": "capsules",
+      "split": "good",
+      "name": "427.JPG",
+      "score": 0.15428934892018636,
+      "threshold": 0.13877942899862925
+    }
+  ],
+  "counts": {
+    "candle": {
+      "fn": 27,
+      "fp": 5,
+      "bad": 100,
+      "good": 100
+    },
+    "capsules": {
+      "fn": 17,
+      "fp": 3,
+      "bad": 100,
+      "good": 60
+    },
+    "cashew": {
+      "fn": 18,
+      "fp": 3,
+      "bad": 100,
+      "good": 50
+    },
+    "chewinggum": {
+      "fn": 4,
+      "fp": 3,
+      "bad": 100,
+      "good": 50
+    },
+    "fryum": {
+      "fn": 10,
+      "fp": 3,
+      "bad": 100,
+      "good": 50
+    },
+    "pipe_fryum": {
+      "fn": 23,
+      "fp": 3,
+      "bad": 100,
+      "good": 50
+    }
+  }
+}
