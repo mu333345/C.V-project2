@@ -1,0 +1,410 @@
+{
+  "1-shot_seed0": {
+    "image_auroc": {
+      "candle": 90.37,
+      "capsules": 98.78333333333333,
+      "cashew": 92.80000000000001,
+      "chewinggum": 98.25999999999999,
+      "fryum": 94.52000000000001,
+      "pipe_fryum": 92.88
+    },
+    "pixel_auroc": {
+      "candle": 98.19207279143151,
+      "capsules": 94.46627601849717,
+      "cashew": 98.69193743594718,
+      "chewinggum": 99.54702254130116,
+      "fryum": 96.24785335299426,
+      "pipe_fryum": 99.00008106116206
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 92.22495631298693,
+      "capsules": 99.31265434871199,
+      "cashew": 96.81547028511032,
+      "chewinggum": 99.1939004188743,
+      "fryum": 97.60496380096268,
+      "pipe_fryum": 96.42186565431552
+    }
+  },
+  "1-shot_seed1": {
+    "image_auroc": {
+      "candle": 86.66,
+      "capsules": 97.61666666666666,
+      "cashew": 94.08,
+      "chewinggum": 99.1,
+      "fryum": 95.12,
+      "pipe_fryum": 89.2
+    },
+    "pixel_auroc": {
+      "candle": 98.1208371819794,
+      "capsules": 94.77368996893021,
+      "cashew": 98.88893596590155,
+      "chewinggum": 99.52167682540929,
+      "fryum": 96.20377805500912,
+      "pipe_fryum": 98.97792553717858
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 88.50598594288587,
+      "capsules": 98.63755941278639,
+      "cashew": 97.09439539373727,
+      "chewinggum": 99.5586531987493,
+      "fryum": 97.98328085421913,
+      "pipe_fryum": 94.0314172536865
+    }
+  },
+  "1-shot_seed2": {
+    "image_auroc": {
+      "candle": 92.91,
+      "capsules": 96.75,
+      "cashew": 93.76,
+      "chewinggum": 98.14,
+      "fryum": 97.6,
+      "pipe_fryum": 94.46
+    },
+    "pixel_auroc": {
+      "candle": 98.06170864201896,
+      "capsules": 95.04235988208404,
+      "cashew": 98.84198790062881,
+      "chewinggum": 99.51636839283525,
+      "fryum": 96.51512769504835,
+      "pipe_fryum": 99.04980909183
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 93.70384462641175,
+      "capsules": 98.24882692936299,
+      "cashew": 97.22409881924409,
+      "chewinggum": 99.22485937768664,
+      "fryum": 98.91629464247461,
+      "pipe_fryum": 97.14169095791021
+    }
+  },
+  "2-shot_seed0": {
+    "image_auroc": {
+      "candle": 90.63,
+      "capsules": 98.53333333333333,
+      "cashew": 93.52000000000001,
+      "chewinggum": 98.66,
+      "fryum": 96.04,
+      "pipe_fryum": 90.72
+    },
+    "pixel_auroc": {
+      "candle": 98.30442198005261,
+      "capsules": 94.9292450248691,
+      "cashew": 98.98794182120153,
+      "chewinggum": 99.5571370741858,
+      "fryum": 96.66022618514924,
+      "pipe_fryum": 99.09442926383556
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 92.11447254469431,
+      "capsules": 99.13664043131757,
+      "cashew": 96.93513598409368,
+      "chewinggum": 99.38728256301978,
+      "fryum": 98.32339285149588,
+      "pipe_fryum": 94.94183560324407
+    }
+  },
+  "2-shot_seed1": {
+    "image_auroc": {
+      "candle": 92.91999999999999,
+      "capsules": 97.38333333333333,
+      "cashew": 93.22,
+      "chewinggum": 98.28,
+      "fryum": 97.98,
+      "pipe_fryum": 95.08
+    },
+    "pixel_auroc": {
+      "candle": 98.2254108373619,
+      "capsules": 95.18606416538276,
+      "cashew": 99.118123958452,
+      "chewinggum": 99.54420181683383,
+      "fryum": 96.85577876514094,
+      "pipe_fryum": 99.07823637046017
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 93.58881006911325,
+      "capsules": 98.49111844725103,
+      "cashew": 96.82898522821839,
+      "chewinggum": 99.24339473939312,
+      "fryum": 99.09280703110907,
+      "pipe_fryum": 97.46207201512365
+    }
+  },
+  "2-shot_seed2": {
+    "image_auroc": {
+      "candle": 92.15999999999998,
+      "capsules": 97.31666666666668,
+      "cashew": 93.60000000000001,
+      "chewinggum": 98.76,
+      "fryum": 97.05999999999999,
+      "pipe_fryum": 93.9
+    },
+    "pixel_auroc": {
+      "candle": 98.26978130764671,
+      "capsules": 94.79906382727846,
+      "cashew": 99.23901547197566,
+      "chewinggum": 99.50748246144741,
+      "fryum": 96.42150828626707,
+      "pipe_fryum": 98.79936882802686
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 92.66899820277021,
+      "capsules": 98.44673123696487,
+      "cashew": 97.01521883087611,
+      "chewinggum": 99.44704493782812,
+      "fryum": 98.73405764563967,
+      "pipe_fryum": 97.00120136066688
+    }
+  },
+  "4-shot_seed0": {
+    "image_auroc": {
+      "candle": 91.66000000000001,
+      "capsules": 97.81666666666666,
+      "cashew": 94.8,
+      "chewinggum": 98.82,
+      "fryum": 96.98,
+      "pipe_fryum": 94.82000000000001
+    },
+    "pixel_auroc": {
+      "candle": 98.37709377431968,
+      "capsules": 95.29338312733564,
+      "cashew": 99.16877103528225,
+      "chewinggum": 99.56770673069526,
+      "fryum": 97.0903513454477,
+      "pipe_fryum": 99.17233906973236
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 92.89561670274115,
+      "capsules": 98.73334362086452,
+      "cashew": 97.48319236296902,
+      "chewinggum": 99.46340441969122,
+      "fryum": 98.69674033220845,
+      "pipe_fryum": 97.09292584781808
+    }
+  },
+  "4-shot_seed1": {
+    "image_auroc": {
+      "candle": 93.64000000000001,
+      "capsules": 97.44999999999999,
+      "cashew": 92.52000000000001,
+      "chewinggum": 98.82,
+      "fryum": 96.72,
+      "pipe_fryum": 96.28000000000002
+    },
+    "pixel_auroc": {
+      "candle": 98.36609925223611,
+      "capsules": 95.2581244266598,
+      "cashew": 99.31481262790537,
+      "chewinggum": 99.54816976871408,
+      "fryum": 96.70570931256665,
+      "pipe_fryum": 99.12217239425428
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 94.30790813805756,
+      "capsules": 98.51692510608142,
+      "cashew": 96.52317484605726,
+      "chewinggum": 99.46309927663306,
+      "fryum": 98.5508300752717,
+      "pipe_fryum": 98.06192343295439
+    }
+  },
+  "4-shot_seed2": {
+    "image_auroc": {
+      "candle": 93.02,
+      "capsules": 98.91666666666667,
+      "cashew": 92.52,
+      "chewinggum": 99.18,
+      "fryum": 98.61999999999999,
+      "pipe_fryum": 97.98
+    },
+    "pixel_auroc": {
+      "candle": 98.34640516168707,
+      "capsules": 95.47932172387019,
+      "cashew": 99.20044039502996,
+      "chewinggum": 99.54501513308998,
+      "fryum": 96.97863564629009,
+      "pipe_fryum": 99.07735114128435
+    },
+    "aupro": {
+      "candle": NaN,
+      "capsules": NaN,
+      "cashew": NaN,
+      "chewinggum": NaN,
+      "fryum": NaN,
+      "pipe_fryum": NaN
+    },
+    "image_ap": {
+      "candle": 94.33628593676274,
+      "capsules": 99.35668761693799,
+      "cashew": 96.12089294044168,
+      "chewinggum": 99.64362933292128,
+      "fryum": 99.35569540681057,
+      "pipe_fryum": 99.01033083471647
+    }
+  },
+  "8-shot_seed0": {
+    "image_auroc": {
+      "candle": 93.07,
+      "capsules": 97.41666666666666,
+      "cashew": 94.92,
+      "chewinggum": 98.92,
+      "fryum": 97.0,
+      "pipe_fryum": 96.12
+    },
+    "pixel_auroc": {
+      "candle": 98.46685591458974,
+      "capsules": 95.44837175334332,
+      "cashew": 99.32240312349427,
+      "chewinggum": 99.57311547643361,
+      "fryum": 97.20432474630802,
+      "pipe_fryum": 99.20999187615601
+    },
+    "aupro": {
+      "candle": 96.05717434939132,
+      "capsules": 95.08677194183676,
+      "cashew": 95.55651395608639,
+      "chewinggum": 92.67701869121599,
+      "fryum": 93.70066189236557,
+      "pipe_fryum": 96.93719007811832
+    },
+    "image_ap": {
+      "candle": 93.94298783674766,
+      "capsules": 98.45869972852466,
+      "cashew": 97.59439961885319,
+      "chewinggum": 99.50698479909687,
+      "fryum": 98.69852668721504,
+      "pipe_fryum": 97.73174204989716
+    }
+  },
+  "8-shot_seed1": {
+    "image_auroc": {
+      "candle": 93.78999999999999,
+      "capsules": 99.1,
+      "cashew": 95.12,
+      "chewinggum": 99.2,
+      "fryum": 98.47999999999999,
+      "pipe_fryum": 98.8
+    },
+    "pixel_auroc": {
+      "candle": 98.42222999930861,
+      "capsules": 95.68206789599786,
+      "cashew": 99.30650542607492,
+      "chewinggum": 99.5661938957226,
+      "fryum": 97.22553080055705,
+      "pipe_fryum": 99.16686669033973
+    },
+    "aupro": {
+      "candle": 96.28774370571503,
+      "capsules": 95.85954489744228,
+      "cashew": 95.59372598374651,
+      "chewinggum": 92.83388267503334,
+      "fryum": 93.47074510966327,
+      "pipe_fryum": 97.49484983257852
+    },
+    "image_ap": {
+      "candle": 94.62491398260782,
+      "capsules": 99.47480293422399,
+      "cashew": 97.48953565436877,
+      "chewinggum": 99.65273352398259,
+      "fryum": 99.31868606744763,
+      "pipe_fryum": 99.38958728645389
+    }
+  },
+  "8-shot_seed2": {
+    "image_auroc": {
+      "candle": 93.52000000000001,
+      "capsules": 97.86666666666667,
+      "cashew": 93.74,
+      "chewinggum": 98.54,
+      "fryum": 98.92,
+      "pipe_fryum": 94.58000000000001
+    },
+    "pixel_auroc": {
+      "candle": 98.2677548529993,
+      "capsules": 95.57149800003255,
+      "cashew": 99.34159505726545,
+      "chewinggum": 99.50400006498681,
+      "fryum": 97.20604110260227,
+      "pipe_fryum": 99.18879572179807
+    },
+    "aupro": {
+      "candle": 96.36505466586584,
+      "capsules": 95.92065215103945,
+      "cashew": 95.81914367306094,
+      "chewinggum": 92.4398062751702,
+      "fryum": 94.04614832679195,
+      "pipe_fryum": 96.26808916069461
+    },
+    "image_ap": {
+      "candle": 94.23059095243093,
+      "capsules": 98.80833221551426,
+      "cashew": 96.93694504052115,
+      "chewinggum": 99.37896165932602,
+      "fryum": 99.46626488280653,
+      "pipe_fryum": 96.89740979246737
+    }
+  }
+}

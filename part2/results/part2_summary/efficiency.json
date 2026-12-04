@@ -1,0 +1,34 @@
+[
+  {
+    "shot": 1,
+    "n_images": 2880,
+    "mean_inference_s": 0.09824038541666667,
+    "fps": 10.179113159610509,
+    "peak_gpu_mb": 121.5,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  {
+    "shot": 2,
+    "n_images": 2880,
+    "mean_inference_s": 0.15970775694444445,
+    "fps": 6.261436633587294,
+    "peak_gpu_mb": 121.5,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  {
+    "shot": 4,
+    "n_images": 2880,
+    "mean_inference_s": 0.21197064583333333,
+    "fps": 4.717634350117858,
+    "peak_gpu_mb": 121.5,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  {
+    "shot": 8,
+    "n_images": 2880,
+    "mean_inference_s": 0.33265138541666667,
+    "fps": 3.0061501134211044,
+    "peak_gpu_mb": 121.5,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  }
+]

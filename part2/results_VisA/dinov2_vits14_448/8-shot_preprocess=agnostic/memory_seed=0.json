@@ -1,0 +1,6 @@
+{
+  "peak_allocated_mb": 121.4755859375,
+  "peak_reserved_mb": 152.0,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.11.0+cu128"
+}

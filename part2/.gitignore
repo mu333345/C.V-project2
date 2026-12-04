@@ -1,0 +1,25 @@
+# data & weights (download with the scripts)
+data/
+wheels/
+cache/
+.venv/
+vendor/dinov2-main/
+vendor/*.zip
+
+# generated run artefacts
+results_VisA/**/anomaly_maps/
+results_VisA/**/*.tiff
+results_VisA/**/*.npy
+logs/
+*.pyc
+__pycache__/
+
+# large per-run debug plots / example dumps
+results_VisA/**/reference_samples.png
+results_VisA/**/examples/
+
+
+# pristine upstream copies and per-run plots (re-downloadable)
+vendor/
+results_VisA/**/*.png
+

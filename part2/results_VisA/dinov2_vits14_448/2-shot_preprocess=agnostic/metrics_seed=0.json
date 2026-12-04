@@ -1,0 +1,42 @@
+{
+    "candle": {
+        "classification_AUROC": 0.9063,
+        "classification_AP": 0.921144725446943,
+        "classification_F1": 0.8380952380952381,
+        "seg_AUROC": 0.9830442198005261
+    },
+    "capsules": {
+        "classification_AUROC": 0.9853333333333333,
+        "classification_AP": 0.9913664043131758,
+        "classification_F1": 0.9484536082474226,
+        "seg_AUROC": 0.949292450248691
+    },
+    "cashew": {
+        "classification_AUROC": 0.9352,
+        "classification_AP": 0.9693513598409368,
+        "classification_F1": 0.9128205128205129,
+        "seg_AUROC": 0.9898794182120153
+    },
+    "chewinggum": {
+        "classification_AUROC": 0.9865999999999999,
+        "classification_AP": 0.9938728256301979,
+        "classification_F1": 0.9702970297029702,
+        "seg_AUROC": 0.9955713707418581
+    },
+    "fryum": {
+        "classification_AUROC": 0.9604,
+        "classification_AP": 0.9832339285149588,
+        "classification_F1": 0.9441624365482233,
+        "seg_AUROC": 0.9666022618514925
+    },
+    "pipe_fryum": {
+        "classification_AUROC": 0.9072,
+        "classification_AP": 0.9494183560324407,
+        "classification_F1": 0.8928571428571428,
+        "seg_AUROC": 0.9909442926383556
+    },
+    "mean_classification_au_roc": 0.9468388888888889,
+    "mean_classification_ap": 0.9680645999631087,
+    "mean_classification_f1": 0.9177809947119183,
+    "mean_segmentation_au_roc": 0.9792223355821564
+}
