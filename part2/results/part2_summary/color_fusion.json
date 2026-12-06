@@ -1,0 +1,159 @@
+{
+  "candle": {
+    "a_D": 0.08772367835044863,
+    "a_C": 0.02417207589074254,
+    "n_normal": 150,
+    "families": {
+      "P1_scratch": {
+        "official": 0.9906666666666666,
+        "fused": 1.0
+      },
+      "P2_blob": {
+        "official": 0.5238666666666667,
+        "fused": 1.0
+      },
+      "P3_texture": {
+        "official": 1.0,
+        "fused": 1.0
+      },
+      "P4_strong": {
+        "official": 1.0,
+        "fused": 1.0
+      }
+    }
+  },
+  "capsules": {
+    "a_D": 0.08894973993301392,
+    "a_C": 0.03387779454328883,
+    "n_normal": 150,
+    "families": {
+      "P1_scratch": {
+        "official": 0.9872,
+        "fused": 1.0
+      },
+      "P2_blob": {
+        "official": 0.46559999999999996,
+        "fused": 1.0
+      },
+      "P3_texture": {
+        "official": 0.9973333333333333,
+        "fused": 1.0
+      },
+      "P4_strong": {
+        "official": 0.9988,
+        "fused": 1.0
+      }
+    }
+  },
+  "cashew": {
+    "a_D": 0.08708016760647297,
+    "a_C": 0.02309052488122633,
+    "n_normal": 150,
+    "families": {
+      "P1_scratch": {
+        "official": 0.9466666666666667,
+        "fused": 1.0
+      },
+      "P2_blob": {
+        "official": 0.4977333333333333,
+        "fused": 1.0
+      },
+      "P3_texture": {
+        "official": 1.0,
+        "fused": 1.0
+      },
+      "P4_strong": {
+        "official": 0.9696,
+        "fused": 1.0
+      }
+    }
+  },
+  "chewinggum": {
+    "a_D": 0.08733042180538174,
+    "a_C": 0.019131235354454948,
+    "n_normal": 150,
+    "families": {
+      "P1_scratch": {
+        "official": 0.9965333333333334,
+        "fused": 1.0
+      },
+      "P2_blob": {
+        "official": 0.5684,
+        "fused": 1.0
+      },
+      "P3_texture": {
+        "official": 0.9998666666666666,
+        "fused": 1.0
+      },
+      "P4_strong": {
+        "official": 0.9992,
+        "fused": 1.0
+      }
+    }
+  },
+  "fryum": {
+    "a_D": 0.08236052095890045,
+    "a_C": 0.03099633404118959,
+    "n_normal": 150,
+    "families": {
+      "P1_scratch": {
+        "official": 0.9830666666666666,
+        "fused": 1.0
+      },
+      "P2_blob": {
+        "official": 0.5106666666666667,
+        "fused": 1.0
+      },
+      "P3_texture": {
+        "official": 1.0,
+        "fused": 1.0
+      },
+      "P4_strong": {
+        "official": 1.0,
+        "fused": 1.0
+      }
+    }
+  },
+  "pipe_fryum": {
+    "a_D": 0.12271160036325453,
+    "a_C": 0.01991944137042749,
+    "n_normal": 150,
+    "families": {
+      "P1_scratch": {
+        "official": 0.9954666666666666,
+        "fused": 1.0
+      },
+      "P2_blob": {
+        "official": 0.45386666666666664,
+        "fused": 1.0
+      },
+      "P3_texture": {
+        "official": 1.0,
+        "fused": 1.0
+      },
+      "P4_strong": {
+        "official": 0.9988,
+        "fused": 1.0
+      }
+    }
+  },
+  "macro": {
+    "P1_scratch": {
+      "official": 0.9832666666666666,
+      "fused": 1.0
+    },
+    "P2_blob": {
+      "official": 0.5033555555555557,
+      "fused": 1.0
+    },
+    "P3_texture": {
+      "official": 0.9995333333333333,
+      "fused": 1.0
+    },
+    "P4_strong": {
+      "official": 0.9944000000000001,
+      "fused": 1.0
+    }
+  },
+  "phase1_pass": true
+}
