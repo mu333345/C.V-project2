@@ -1,0 +1,62 @@
+{
+  "candle": {
+    "n_bad": 100,
+    "n_empty_gt": 21,
+    "frac_area_le3": 0.4177215189873418,
+    "frac_ratio_lt1.5": 0.20253164556962025,
+    "frac_both": 0.012658227848101266,
+    "area_median": 4.0,
+    "ratio_median": 5.0
+  },
+  "capsules": {
+    "n_bad": 100,
+    "n_empty_gt": 13,
+    "frac_area_le3": 0.41379310344827586,
+    "frac_ratio_lt1.5": 0.25287356321839083,
+    "frac_both": 0.0,
+    "area_median": 5.0,
+    "ratio_median": 2.0
+  },
+  "cashew": {
+    "n_bad": 100,
+    "n_empty_gt": 19,
+    "frac_area_le3": 0.41975308641975306,
+    "frac_ratio_lt1.5": 0.8024691358024691,
+    "frac_both": 0.25925925925925924,
+    "area_median": 4.0,
+    "ratio_median": 0.5
+  },
+  "chewinggum": {
+    "n_bad": 100,
+    "n_empty_gt": 3,
+    "frac_area_le3": 0.1134020618556701,
+    "frac_ratio_lt1.5": 0.7938144329896907,
+    "frac_both": 0.07216494845360824,
+    "area_median": 10.0,
+    "ratio_median": 1.0
+  },
+  "fryum": {
+    "n_bad": 100,
+    "n_empty_gt": 22,
+    "frac_area_le3": 0.24358974358974358,
+    "frac_ratio_lt1.5": 0.358974358974359,
+    "frac_both": 0.0,
+    "area_median": 7.5,
+    "ratio_median": 2.0
+  },
+  "pipe_fryum": {
+    "n_bad": 100,
+    "n_empty_gt": 6,
+    "frac_area_le3": 0.43617021276595747,
+    "frac_ratio_lt1.5": 0.0,
+    "frac_both": 0.0,
+    "area_median": 4.0,
+    "ratio_median": 11.0
+  },
+  "overall": {
+    "n": 516,
+    "frac_area_le3": 0.3372093023255814,
+    "frac_ratio_lt1.5": 0.40310077519379844,
+    "frac_both": 0.0562015503875969
+  }
+}

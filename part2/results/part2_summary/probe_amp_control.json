@@ -1,0 +1,31 @@
+{
+  "candle": {
+    "auroc": 0.8892,
+    "feature_shift": 0.2970612905919552
+  },
+  "capsules": {
+    "auroc": 0.48919999999999997,
+    "feature_shift": 0.0145190219162032
+  },
+  "cashew": {
+    "auroc": 0.782,
+    "feature_shift": 0.18824263289570808
+  },
+  "chewinggum": {
+    "auroc": 0.8600000000000001,
+    "feature_shift": 0.27157816626131537
+  },
+  "fryum": {
+    "auroc": 0.6590666666666667,
+    "feature_shift": 0.08259418662637472
+  },
+  "pipe_fryum": {
+    "auroc": 0.8097333333333334,
+    "feature_shift": 0.335526092723012
+  },
+  "macro": {
+    "auroc": 0.7482000000000001,
+    "feature_shift": 0.19825356516909476,
+    "verdict": "MIXED -> both contribute"
+  }
+}
