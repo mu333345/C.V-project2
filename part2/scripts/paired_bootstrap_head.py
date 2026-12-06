@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 PCT, B = 1.0, 10000
-MAPS = Path("results_VisA/dinov2_vits14_448/{shot}-shot_preprocess=agnostic/anomaly_maps")
+MAPS = "results_VisA/dinov2_vits14_448/{shot}-shot_preprocess=agnostic/anomaly_maps"
 
 
 def topk_mean(m, pct=PCT):
@@ -48,15 +48,15 @@ def main(path="results/part2_summary/head_scores_paired.json"):
         for key in keys:
             _, shot, seed = key.split("|")
             rec = data[key]
-            base = MAPS.format(shot=shot) / f"seed={seed}" / cat / "test"
+            base = Path(MAPS.format(shot=shot)) / f"seed={seed}" / cat / "test"
             off = {}
-            for split in ("good", "bad"):
+            for split in ("good", "bad"):   # keyed by split too: good/000 and bad/000 collide
                 for f in sorted((base / split).glob("*.npy")):
-                    off[f.stem] = topk_mean(np.load(f))
+                    off[(split, f.stem)] = topk_mean(np.load(f))
             names = [n.rsplit(".", 1)[0] for n in rec["names"]]
             y = np.array(rec["labels"])
             h = np.array(rec["scores"])
-            o = np.array([off[n] for n in names])
+            o = np.array([off[("bad" if l == 1 else "good", n)] for n, l in zip(names, y)])
             pos, neg = y == 1, y == 0
             C_o = cmp_matrix(o[pos], o[neg])
             C_h = cmp_matrix(h[pos], h[neg])
