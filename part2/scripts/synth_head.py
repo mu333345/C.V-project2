@@ -116,7 +116,7 @@ def score_items(head, items):
         for r in items:
             x = torch.from_numpy(r["tok"]).to("cuda")
             lg = head(x).cpu().numpy()
-            m = np.zeros_like(lg)
+            m = np.full_like(lg, -np.inf)       # background = minimum
             fg = r["mask"]
             m[fg] = lg[fg]
             out.append(topk_mean(m.reshape(r["grid"])))
@@ -141,6 +141,7 @@ def main():
 
     model = load_dino()
     results = {}
+    eff = {"train_s": [], "infer_ms": [], "params": 0, "peak_gpu_mb": 0.0}
     for cat in cats:
         train_dir = args.data_root / cat / "train" / "good"
         all_train = list_images(train_dir)
@@ -196,17 +197,25 @@ def main():
                     continue
                 pos = np.concatenate(pos)
                 neg = np.concatenate(neg)
+                t_train = time.time()
                 head = train_head(pos, neg, seed=seed)
+                eff["train_s"].append(time.time() - t_train)
+                eff["params"] = int(sum(q.numel() for q in head.parameters()))
+                n_scored = 0
+                t_inf = time.time()
 
                 scores = []
                 with torch.inference_mode():
                     for r in ([] if args.probe_only else test):
+                        n_scored += 1
                         x = torch.from_numpy(r["tok"]).to("cuda")
                         logit = head(x).cpu().numpy()
-                        m = np.zeros_like(logit)
+                        m = np.full_like(logit, -np.inf)   # background = minimum, as 0 is for the official distance
                         fg = r["mask"]
                         m[fg] = logit[fg]
                         scores.append(topk_mean(m.reshape(r["grid"])))
+                if n_scored:
+                    eff["infer_ms"].append(1000.0 * (time.time() - t_inf) / n_scored)
                 from sklearn.metrics import roc_auc_score
                 if not args.probe_only:
                     auc = float(roc_auc_score(y_test, scores))
@@ -239,7 +248,14 @@ def main():
             macro[shot] = float(np.mean(vals))
     print("\nMACRO image AUROC by shot: " +
           "  ".join(f"{k}-shot={v:.4f}" for k, v in macro.items()))
+    eff["peak_gpu_mb"] = float(torch.cuda.max_memory_allocated() / 2 ** 20)
+    efficiency = {"params": eff["params"],
+                  "train_s_mean": float(np.mean(eff["train_s"])) if eff["train_s"] else None,
+                  "infer_ms_per_image": float(np.mean(eff["infer_ms"])) if eff["infer_ms"] else None,
+                  "peak_gpu_mb": eff["peak_gpu_mb"]}
+    print(f"efficiency: {efficiency}")
     out = {"results": results, "macro_by_shot": macro, "m_per_ref": M_PER_REF,
+           "efficiency": efficiency,
            "families": list(TRAIN_FAMILIES)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2))
