@@ -1,6 +1,7 @@
 {
   "shot": "8",
   "seed": "0",
+  "operator": "support",
   "protocol": "per-method threshold = p95 of normal test scores (display only; the demo threshold must come from the calibration images)",
   "counts": {
     "candle": {
@@ -108,22 +109,31 @@
       "hit_s": 0.6363636363636364
     },
     {
-      "cat": "chewinggum",
+      "cat": "capsules",
       "split": "bad",
-      "stem": "000",
-      "score_base": 0.5757110764582952,
-      "score_supp": 0.53725397642012,
-      "hit_d": 1.0,
-      "hit_s": 0.9166666666666666
+      "stem": "083",
+      "score_base": 0.2437285562356313,
+      "score_supp": 0.17870815484612076,
+      "hit_d": 0.3333333333333333,
+      "hit_s": 1.0
     },
     {
-      "cat": "chewinggum",
+      "cat": "pipe_fryum",
       "split": "bad",
-      "stem": "024",
-      "score_base": 0.48939235508441925,
-      "score_supp": 0.4488868981047913,
-      "hit_d": 0.75,
-      "hit_s": 0.6666666666666666
+      "stem": "085",
+      "score_base": 0.2675654912988345,
+      "score_supp": 0.21087894864656306,
+      "hit_d": 0.5833333333333334,
+      "hit_s": 0.4166666666666667
+    },
+    {
+      "cat": "fryum",
+      "split": "bad",
+      "stem": "004",
+      "score_base": 0.3504400889078776,
+      "score_supp": 0.2516936944590675,
+      "hit_d": 0.4666666666666667,
+      "hit_s": 0.3333333333333333
     }
   ]
 }

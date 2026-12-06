@@ -105,10 +105,11 @@ def hit_fraction(grid, gt_path):
 
 
 def pick_cases(rows):
-    """2 candle FN->caught cases, 2 chewinggum cases that get worse.
+    """Five cases spanning five categories, ranked by how far the selection moves onto the defect.
 
-    Ranked by how much the fraction of selected cells that land on the defect moves,
-    which is what the method is supposed to change (report 2.1).
+    2 candle (missed by the official score, caught by the support score)
+    1 moderate gainer (capsules or cashew)
+    2 cases that lose (chewinggum, fryum or pipe_fryum)
     """
     for r in rows:
         if r["split"] == "bad":
@@ -118,14 +119,32 @@ def pick_cases(rows):
         else:
             r["hit_d"] = r["hit_s"] = float("nan")
 
-    candle = [r for r in rows if r["cat"] == "candle" and r["split"] == "bad"]
-    caught = [r for r in candle if r["fn_base"] and not r["fn_supp"]]
-    pool = caught if len(caught) >= 2 else candle
-    picked = sorted(pool, key=lambda r: r["hit_s"] - r["hit_d"], reverse=True)[:2]
+    bad = [r for r in rows if r["split"] == "bad"]
+    gain = lambda r: r["hit_s"] - r["hit_d"]
 
-    chew = [r for r in rows if r["cat"] == "chewinggum" and r["split"] == "bad"]
-    worse = sorted(chew, key=lambda r: r["hit_d"] - r["hit_s"], reverse=True)[:2]
-    return picked + worse
+    candle = [r for r in bad if r["cat"] == "candle"]
+    caught = [r for r in candle if r["fn_base"] and not r["fn_supp"]]
+    picked = sorted(caught or candle, key=gain, reverse=True)[:2]
+
+    mid = [r for r in bad if r["cat"] in ("capsules", "cashew")]
+    picked += sorted(mid, key=gain, reverse=True)[:1]
+
+    losers = sorted([r for r in bad if r["cat"] in ("chewinggum", "fryum", "pipe_fryum")],
+                    key=gain)
+    seen, extra = {r["cat"] for r in picked}, []
+    for r in losers:                     # prefer category diversity among the losers
+        if r["cat"] not in seen:
+            extra.append(r)
+            seen.add(r["cat"])
+        if len(extra) == 2:
+            break
+    if len(extra) < 2:                   # fall back to any remaining loser
+        for r in losers:
+            if r not in extra:
+                extra.append(r)
+            if len(extra) == 2:
+                break
+    return picked + extra[:2]
 
 
 def gt_edge(gt_path, shape):
@@ -168,14 +187,29 @@ def show_panels(ax_row, r):
     def verdict(score, thr):
         return "NG" if score >= thr else "OK (missed)"
 
+    # column 1: input
+    ax_row[0].imshow(img)
+    ax_row[0].set_title("input", fontsize=8, loc="left")
+    ax_row[0].set_xticks([]), ax_row[0].set_yticks([])
+
+    # column 2: ground-truth mask
+    if r["gt"] and os.path.exists(r["gt"]):
+        gt_img = cv2.imread(r["gt"], cv2.IMREAD_GRAYSCALE)
+        gt_img = cv2.resize(gt_img, (w, h), interpolation=cv2.INTER_NEAREST)
+        ax_row[1].imshow((gt_img > 0).astype(np.uint8), cmap="gray")
+    else:
+        ax_row[1].imshow(np.zeros((h, w)), cmap="gray")
+    ax_row[1].set_title("ground truth", fontsize=8, loc="left")
+    ax_row[1].set_xticks([]), ax_row[1].set_yticks([])
+
     reported = "D" if r.get("op") == "select_raw" else "S"
-    heat(ax_row[0], d, f"D (raw): {r['score_base']:.3f} vs thr {r['thr_base']:.3f}"
-                      f" -> {verdict(r['score_base'], r['thr_base'])}")
-    heat(ax_row[1], s, "S = 3x3 mean(D)")
-    sel(ax_row[2], d, f"D top-1% selection\n{r['hit_d'] * 100:.0f}% of cells on the defect")
-    sel(ax_row[3], s, f"select top-1%(S), report {reported}: {r['score_supp']:.3f}"
-                      f" vs thr {r['thr_supp']:.3f} -> {verdict(r['score_supp'], r['thr_supp'])}"
-                      f"\n{r['hit_s'] * 100:.0f}% of cells on the defect")
+    heat(ax_row[2], d, f"D: {r['score_base']:.3f} / thr {r['thr_base']:.3f} "
+                      f"({verdict(r['score_base'], r['thr_base'])})")
+    heat(ax_row[3], s, "S = 3x3 mean(D)")
+    sel(ax_row[4], d, f"D top-1%\n{r['hit_d'] * 100:.0f}% of cells on the defect")
+    sel(ax_row[5], s, f"{reported} top-1% (select on S): {r['score_supp']:.3f} / "
+                      f"thr {r['thr_supp']:.3f} ({verdict(r['score_supp'], r['thr_supp'])})\n"
+                      f"{r['hit_s'] * 100:.0f}% of cells on the defect")
 
 
 def main():
@@ -223,13 +257,13 @@ def main():
     picked = pick_cases(rows)
     for r in picked:
         r["op"] = args.operator
-    fig, axes = plt.subplots(len(picked), 4, figsize=(13, 3.3 * len(picked)))
+    fig, axes = plt.subplots(len(picked), 6, figsize=(19, 3.5 * len(picked)))
     for ax_row, r in zip(np.atleast_2d(axes), picked):
         show_panels(ax_row, r)
         ax_row[0].set_ylabel(f"{r['cat']} / {r['split']} / {r['stem']}", fontsize=8)
     fig.suptitle("Spatial-support score: D -> S -> top-1% selection "
                  f"({args.shot}-shot, seed {args.seed})", fontsize=11)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.tight_layout(rect=(0, 0, 1, 0.97), h_pad=2.2)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     fig.savefig(args.out, dpi=150)
     print(f"figure -> {args.out}")
