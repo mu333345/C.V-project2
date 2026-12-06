@@ -317,3 +317,47 @@ FN@5% 误检率：100 → 99（基本不变），与 AUROC 下降并存。
 数值：`part2/results/part2_summary/part3_{score,bootstrap}_*shot.json`（含该变体）、
 `part3_shot_sweep_selectraw.json`、`part3_counts_selectraw.json`；
 同一套定性图见 `report/assets/part3_support_cases_selectraw.png`。
+
+## 9. 预注册：候选 F — 校准 + 选择性预测（kill test）
+
+> 写于运行之前，单独 commit。对应 `QA/part3/PART3_MASTER_PLAN.md` §4.3-F。
+
+### 9.1 动机
+
+C 在 dev 上净效应为零（+0.0038，p=0.13），但 §2.1 测得一个稳定的数据结构：
+缺陷 patch 有 2.3–4.3 个"同样高分"的邻居，竞争性的非缺陷 patch 只有 0.3–2.3 个。
+该统计量作为**排序**信号无效（C 已验证），但可能携带"这条预测是否可信"的信息。
+PDF 的 Direction F 明确要求 risk-coverage 曲线与固定 FPR 下的 FNR，正是这个信息的用武之地。
+
+### 9.2 假设（可证伪）
+
+若支撑比 `U2 = mean(top-1% S) / mean(top-1% D)` 携带"预测可信度"信息，
+则在 8-shot、seed 0 的**异常图**上，U2 对"是否漏检（FN）"的分类 AUC 应显著高于 0.5，
+且优于"离阈值远近"这一平凡基线。
+
+### 9.3 算子（kill test 阶段，零推理，只用已有 maps 与分数）
+
+- **检测器 = 官方 AnomalyDINO top-1%（Part 2）**。C 是诊断，不是检测器。
+- 每类阈值 `τ_c` = 该类**正常测试分数**的 95 分位；`IQR_c` 同分布。
+  **仅 kill test 分析用**；正式实验必须改用校准集（`splits/calib_indices.json`）。
+- **FN 标签**：`q_D < τ_c` 的异常图。
+- **不确定性信号**（数值越大越可疑）：
+  - `U1 = −|q_D − τ_c| / IQR_c`（平凡基线：离阈值越近越可疑）
+  - `U2 = 1 − mean(top-1% S) / mean(top-1% D)`（支撑比；主信号）
+  - `U3 = |q_D − q_S| / q_D`（两打分器分歧；次要报告项）
+- 评估对象：每类的异常图；`AUC = roc_auc_score(FN_label, signal)`；
+  汇总为六类**宏平均**。
+
+### 9.4 判据（跑前定死）
+
+- **主信号 = U2，且只有 U2 参与判据**；U3 仅报告，不参与。理由：U2 是机制的直接推论，
+  在两个信号里取最大值又是一次隐性的多看一次（与退回 `top-1%` 同理）。
+- **GO**：宏平均 `AUC(U2) ≥ 0.65` **且** `AUC(U2) ≥ AUC(U1) + 0.05`
+- **STOP**：否则 → F 终止并写入决策日志；**不试**其他信号、不调 U2 的定义（邻域半径/加权）、
+  不换阈值分位、不先看 1/2/4-shot 再决定。
+
+### 9.5 不做的事
+
+- 不把 FP 纳入 kill test 目标（正式实验再讨论复核策略）；
+- 不在 dev 的其余 shot/seed 上预先探查；
+- 不因结果接近临界而调整判据。
