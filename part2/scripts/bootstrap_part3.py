@@ -125,7 +125,11 @@ def main() -> None:
     ap.add_argument("--rng", type=int, default=0)
     ap.add_argument("--out", type=Path,
                     default=Path("results/part2_summary/part3_bootstrap.json"))
+    ap.add_argument("--categories", default=",".join(CATEGORIES),
+                    help="comma separated category list (default: the six dev categories)")
     args = ap.parse_args()
+    global CATEGORIES
+    CATEGORIES = [c for c in args.categories.split(",") if c]
 
     # ---- load -----------------------------------------------------------
     data: dict[str, dict] = {}

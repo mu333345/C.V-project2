@@ -43,7 +43,11 @@ def main() -> None:
     ap.add_argument("--summary-dir", type=Path, default=Path("results/part2_summary"))
     ap.add_argument("--out", type=Path,
                     default=Path("results/part2_summary/part3_shot_sweep.json"))
+    ap.add_argument("--categories", default=",".join(CATEGORIES),
+                    help="comma separated category list (default: the six dev categories)")
     args = ap.parse_args()
+    global CATEGORIES
+    CATEGORIES = [c for c in args.categories.split(",") if c]
 
     table = {}
     for shot in args.shots:

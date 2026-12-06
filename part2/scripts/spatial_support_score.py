@@ -88,7 +88,11 @@ def main() -> None:
 
     # extra variants, reported as post-hoc analysis only (never used to pick the config)
     ap.add_argument("--no-ablation", action="store_true")
+    ap.add_argument("--categories", default=",".join(CATEGORIES),
+                    help="comma separated category list (default: the six dev categories)")
     args = ap.parse_args()
+    global CATEGORIES
+    CATEGORIES = [c for c in args.categories.split(",") if c]
 
     def tag(p: float) -> str:
         return f"top-{p:g}%"
