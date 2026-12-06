@@ -1,0 +1,91 @@
+{
+  "candle": {
+    "texture": {
+      "precision": 0.34801762114537443,
+      "selected": 908
+    },
+    "scratch": {
+      "precision": 0.19575856443719414,
+      "selected": 613
+    },
+    "blob": {
+      "precision": 0.34606741573033706,
+      "selected": 1780
+    }
+  },
+  "capsules": {
+    "texture": {
+      "precision": 0.3559718969555035,
+      "selected": 854
+    },
+    "scratch": {
+      "precision": 0.2049079754601227,
+      "selected": 815
+    },
+    "blob": {
+      "precision": 0.34886429819452536,
+      "selected": 1717
+    }
+  },
+  "cashew": {
+    "texture": {
+      "precision": 0.34130434782608693,
+      "selected": 920
+    },
+    "scratch": {
+      "precision": 0.18664850136239783,
+      "selected": 734
+    },
+    "blob": {
+      "precision": 0.3256830601092896,
+      "selected": 1830
+    }
+  },
+  "chewinggum": {
+    "texture": {
+      "precision": 0.32653061224489793,
+      "selected": 931
+    },
+    "scratch": {
+      "precision": 0.19306930693069307,
+      "selected": 808
+    },
+    "blob": {
+      "precision": 0.3336962438758846,
+      "selected": 1837
+    }
+  },
+  "fryum": {
+    "texture": {
+      "precision": 0.33047210300429186,
+      "selected": 932
+    },
+    "scratch": {
+      "precision": 0.19888734353268428,
+      "selected": 719
+    },
+    "blob": {
+      "precision": 0.32993562231759654,
+      "selected": 1864
+    }
+  },
+  "pipe_fryum": {
+    "texture": {
+      "precision": 0.35176991150442477,
+      "selected": 904
+    },
+    "scratch": {
+      "precision": 0.19767441860465115,
+      "selected": 860
+    },
+    "blob": {
+      "precision": 0.33568329718004336,
+      "selected": 1844
+    }
+  },
+  "macro": {
+    "texture": 0.3423444154467632,
+    "scratch": 0.19615768505462386,
+    "blob": 0.33665498956794604
+  }
+}
