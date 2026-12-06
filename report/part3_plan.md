@@ -62,3 +62,23 @@ PDF §6.2 规定 "Use only training/calibration images to **choose settings**"�
 - 不在探针结果出来后更改 P1–P4 的定义；
 - 不使用 VisA 测试图像或测试 GT；
 - 探针结果只用于**陈述失败模式**，不用于挑选任何超参数。
+
+### 1.7 修正：注入位置限制在前景（2026-12-06，六类正式运行之前）
+
+**candle 试点暴露的设计缺陷**：官方流水线在 `detection.py:178-203` 中先用 PCA 背景掩码过滤测试 patch，
+**掩码外的距离被强制置 0**：
+
+```python
+features2 = features2[mask2]
+output_distances = np.zeros_like(mask2); output_distances[mask2] = distances.squeeze()
+```
+
+因此注入到**背景**上的缺陷在结构上不可能被检出。§1.3 的"中央 60% 随机撒点"没有考虑物体位置，
+导致试点里 P4（强缺陷对照）只有 0.869、低于 P3（纹理置换 0.975）——测的是布点，不是缺陷形态。
+
+**修正**：注入中心改为**前景网格内随机选取**，前景由与流水线**完全相同**的
+`compute_background_mask(threshold=10, masking_type=True)` 给出（在注入前的原图上计算），
+且要求中心所在格子的 3×3 邻域均为前景，保证缺陷完整落在物体上。其余参数不变。
+
+**纪律**：这是**最后一次**协议修正。修正后六类只跑一次，无论结果是否满足 §1.5 判据，都照报。
+candle 的试点数值作为 pilot 记录在案，不进入正式结果表。
