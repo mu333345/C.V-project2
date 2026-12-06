@@ -8,13 +8,16 @@ shading), whereas a real defect is a contiguous region (its ground truth covers
 24-54 patch cells).
 
 Improvement: require a high distance to have high support in its 3x3 neighbourhood
-— i.e. smooth the patch map with a 3x3 mean filter before aggregating, and take the
-top 0.5 % instead of 1 %.
+— i.e. smooth the patch map with a 3x3 mean filter before aggregating.
 
-Control experiments (same data, seed 0):
+The aggregation stays at the official top-1 %: the assignment requires settings to be
+chosen without test labels, and top-1 % is inherited unchanged from AnomalyDINO, so
+the method introduces no new aggregation hyper-parameter.
+
+Post-hoc analysis (NOT used for model selection, seed 0):
     raw top-1 %                     0.9623   <- Part 2
-    3x3 mean + top-1 %              0.9670
-    3x3 mean + top-0.5 %            0.9688   <- this module
+    3x3 mean + top-1 %              0.9670   <- this module
+    3x3 mean + top-0.5 %            0.9688   (slightly better, deliberately not adopted)
     3x3 max  + top-1 %              0.9598   (max-pooling hurts -> it is support, not smoothing)
     3x3 median + top-1 %            0.9284
 
@@ -30,7 +33,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import uniform_filter
+from scipy.ndimage import maximum_filter, median_filter, uniform_filter
 from sklearn.metrics import roc_auc_score
 
 CATEGORIES = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
@@ -46,7 +49,7 @@ def score_baseline(m: np.ndarray) -> float:
     return topk_mean(m, 1.0)
 
 
-def score_support(m: np.ndarray, pool: int = 3, pct: float = 0.5) -> float:
+def score_support(m: np.ndarray, pool: int = 3, pct: float = 1.0) -> float:
     """Part 3: 3x3 mean-support pooled map, then the mean of its top `pct` percent."""
     return topk_mean(uniform_filter(m, size=pool, mode="nearest"), pct)
 
@@ -65,25 +68,27 @@ def main() -> None:
                     help="the anomaly_maps directory that contains seed=<k>/")
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--pool", type=int, default=3)
-    ap.add_argument("--pct", type=float, default=0.5)
+    # top-1 % is inherited from AnomalyDINO; it is not a tuned parameter of this method.
+    ap.add_argument("--pct", type=float, default=1.0)
     ap.add_argument("--out", type=Path, default=Path("results/part2_summary/part3_score.json"))
 
-    # ablations evaluated as well, to justify the choice
+    # extra variants, reported as post-hoc analysis only (never used to pick the config)
     ap.add_argument("--no-ablation", action="store_true")
     args = ap.parse_args()
 
+    def tag(p: float) -> str:
+        return f"top-{p:g}%"
+
+    primary = f"mean{args.pool} + {tag(args.pct)}"
     variants = {"baseline (top-1%)": score_baseline,
-                f"mean{args.pool} + top-{args.pct}%": lambda m: score_support(m, args.pool, args.pct)}
+                primary: lambda m: score_support(m, args.pool, args.pct)}
     if not args.no_ablation:
-        variants.update({
-            f"mean{args.pool} + top-1%": lambda m: score_support(m, args.pool, 1.0),
-            f"max{args.pool} + top-1%": lambda m: topk_mean(
-                __import__("scipy.ndimage", fromlist=["maximum_filter"]).maximum_filter(
-                    m, size=args.pool, mode="nearest"), 1.0),
-            f"median{args.pool} + top-1%": lambda m: topk_mean(
-                __import__("scipy.ndimage", fromlist=["median_filter"]).median_filter(
-                    m, size=args.pool, mode="nearest"), 1.0),
-        })
+        for p in (0.1, 0.5, 2.0):
+            variants[f"mean{args.pool} + {tag(p)}"] = lambda m, p=p: score_support(m, args.pool, p)
+        variants[f"max{args.pool} + {tag(args.pct)}"] = lambda m: topk_mean(
+            maximum_filter(m, size=args.pool, mode="nearest"), args.pct)
+        variants[f"median{args.pool} + {tag(args.pct)}"] = lambda m: topk_mean(
+            median_filter(m, size=args.pool, mode="nearest"), args.pct)
 
     results: dict[str, dict[str, list[float]]] = {v: {c: [] for c in CATEGORIES} for v in variants}
 
@@ -120,7 +125,7 @@ def main() -> None:
         }
 
     base = summary["baseline (top-1%)"]["mean_over_categories"]
-    best_name = f"mean{args.pool} + top-{args.pct}%"
+    best_name = primary
     imp = summary[best_name]["mean_over_categories"]
     print(f"\nPart 2 baseline = {base:.4f}   Part 3 = {imp:.4f}   delta = {imp - base:+.4f}")
 

@@ -26,7 +26,7 @@ import numpy as np
 
 CATEGORIES = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
 BASE = "baseline (top-1%)"
-SUPP = "mean3 + top-0.5%"
+SUPP = "mean3 + top-1%"
 
 
 def per_seed_overall(variant: dict) -> np.ndarray:
@@ -66,7 +66,7 @@ def main() -> None:
         }
 
     # ---- markdown -------------------------------------------------------
-    print("| shots | official AnomalyDINO | improved (3x3 support, top-0.5%) | Δ |")
+    print("| shots | official AnomalyDINO | improved (3x3 support, top-1%) | Δ |")
     print("|---|---|---|---|")
     for shot, v in table.items():
         print(f"| {shot} | {v['official']['mean']:.4f} ± {v['official']['std']:.4f} "

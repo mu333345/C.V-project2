@@ -54,18 +54,18 @@ def score_baseline(m: np.ndarray) -> float:
     return topk_mean(m, 1.0)
 
 
-def score_support(m: np.ndarray, pool: int = 3, pct: float = 0.5) -> float:
+def score_support(m: np.ndarray, pool: int = 3, pct: float = 1.0) -> float:
     return topk_mean(uniform_filter(m, size=pool, mode="nearest"), pct)
 
 
-def load_category(maps_root: Path, seed: int, cat: str):
+def load_category(maps_root: Path, seed: int, cat: str, pct: float = 1.0):
     labels, base, supp = [], [], []
     for split, label in (("good", 0), ("bad", 1)):
         for f in sorted((maps_root / f"seed={seed}" / cat / "test" / split).glob("*.npy")):
             m = np.load(f).astype(np.float32)
             labels.append(label)
             base.append(score_baseline(m))
-            supp.append(score_support(m))
+            supp.append(score_support(m, pct=pct))
     return (np.asarray(labels, dtype=np.int8),
             np.asarray(base, dtype=np.float64),
             np.asarray(supp, dtype=np.float64))
@@ -106,6 +106,8 @@ def main() -> None:
                     help="directory containing seed=<k>/")
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--B", type=int, default=10000)
+    ap.add_argument("--pct", type=float, default=1.0,
+                    help="aggregation percentile of the support score (inherited: 1)")
     ap.add_argument("--rng", type=int, default=0)
     ap.add_argument("--out", type=Path,
                     default=Path("results/part2_summary/part3_bootstrap.json"))
@@ -116,7 +118,7 @@ def main() -> None:
     for cat in CATEGORIES:
         ys, bs, ss = [], [], []
         for seed in args.seeds:
-            y, b, s = load_category(args.maps_root, seed, cat)
+            y, b, s = load_category(args.maps_root, seed, cat, pct=args.pct)
             if len(y) == 0:
                 raise SystemExit(f"no maps for seed={seed} {cat}")
             if ys and not np.array_equal(ys[0], y):
