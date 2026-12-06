@@ -1,0 +1,48 @@
+{
+  "results": {
+    "candle|8|0|probe": {
+      "P1_scratch": 0.9904,
+      "P2_blob": 0.7246666666666666,
+      "P3_texture": 1.0,
+      "P4_strong": 0.9996
+    },
+    "capsules|8|0|probe": {
+      "P1_scratch": 0.9938666666666667,
+      "P2_blob": 0.48560000000000003,
+      "P3_texture": 0.9997333333333334,
+      "P4_strong": 0.9992
+    },
+    "cashew|8|0|probe": {
+      "P1_scratch": 0.9533333333333334,
+      "P2_blob": 0.4708,
+      "P3_texture": 1.0,
+      "P4_strong": 0.9554666666666666
+    },
+    "chewinggum|8|0|probe": {
+      "P1_scratch": 0.9948,
+      "P2_blob": 0.5914,
+      "P3_texture": 1.0,
+      "P4_strong": 0.9992
+    },
+    "fryum|8|0|probe": {
+      "P1_scratch": 0.9817333333333333,
+      "P2_blob": 0.47240000000000004,
+      "P3_texture": 1.0,
+      "P4_strong": 1.0
+    },
+    "pipe_fryum|8|0|probe": {
+      "P1_scratch": 1.0,
+      "P2_blob": 0.4861333333333333,
+      "P3_texture": 1.0,
+      "P4_strong": 0.9930666666666665
+    }
+  },
+  "macro_by_shot": {},
+  "m_per_ref": 20,
+  "families": [
+    "blob",
+    "blob",
+    "texture",
+    "scratch"
+  ]
+}
