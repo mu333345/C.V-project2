@@ -1,0 +1,129 @@
+{
+  "shot": "8",
+  "seed": "0",
+  "protocol": "per-method threshold = p95 of normal test scores (display only; the demo threshold must come from the calibration images)",
+  "counts": {
+    "candle": {
+      "n_bad": 100,
+      "n_good": 100,
+      "official": {
+        "fn": 27,
+        "fp": 5,
+        "threshold": 0.17730628360401496
+      },
+      "part3": {
+        "fn": 19,
+        "fp": 5,
+        "threshold": 0.10126427530941337
+      }
+    },
+    "capsules": {
+      "n_bad": 100,
+      "n_good": 60,
+      "official": {
+        "fn": 17,
+        "fp": 3,
+        "threshold": 0.13877946337064107
+      },
+      "part3": {
+        "fn": 4,
+        "fp": 3,
+        "threshold": 0.08041391605580292
+      }
+    },
+    "cashew": {
+      "n_bad": 100,
+      "n_good": 50,
+      "official": {
+        "fn": 18,
+        "fp": 3,
+        "threshold": 0.14075286225839093
+      },
+      "part3": {
+        "fn": 27,
+        "fp": 3,
+        "threshold": 0.10169517214156007
+      }
+    },
+    "chewinggum": {
+      "n_bad": 100,
+      "n_good": 50,
+      "official": {
+        "fn": 4,
+        "fp": 3,
+        "threshold": 0.16493476616839564
+      },
+      "part3": {
+        "fn": 6,
+        "fp": 3,
+        "threshold": 0.11612710783051115
+      }
+    },
+    "fryum": {
+      "n_bad": 100,
+      "n_good": 50,
+      "official": {
+        "fn": 10,
+        "fp": 3,
+        "threshold": 0.11861700971921284
+      },
+      "part3": {
+        "fn": 13,
+        "fp": 3,
+        "threshold": 0.07772258579730987
+      }
+    },
+    "pipe_fryum": {
+      "n_bad": 100,
+      "n_good": 50,
+      "official": {
+        "fn": 24,
+        "fp": 3,
+        "threshold": 0.2414420041566092
+      },
+      "part3": {
+        "fn": 32,
+        "fp": 3,
+        "threshold": 0.18658846925116243
+      }
+    }
+  },
+  "cases": [
+    {
+      "cat": "candle",
+      "split": "bad",
+      "stem": "002",
+      "score_base": 0.16446347670121628,
+      "score_supp": 0.10985442664888169,
+      "hit_d": 0.2727272727272727,
+      "hit_s": 0.36363636363636365
+    },
+    {
+      "cat": "candle",
+      "split": "bad",
+      "stem": "062",
+      "score_base": 0.16793899644504895,
+      "score_supp": 0.10850847188872521,
+      "hit_d": 0.5454545454545454,
+      "hit_s": 0.6363636363636364
+    },
+    {
+      "cat": "chewinggum",
+      "split": "bad",
+      "stem": "000",
+      "score_base": 0.5757110764582952,
+      "score_supp": 0.53725397642012,
+      "hit_d": 1.0,
+      "hit_s": 0.9166666666666666
+    },
+    {
+      "cat": "chewinggum",
+      "split": "bad",
+      "stem": "024",
+      "score_base": 0.48939235508441925,
+      "score_supp": 0.4488868981047913,
+      "hit_d": 0.75,
+      "hit_s": 0.6666666666666666
+    }
+  ]
+}
