@@ -97,14 +97,14 @@ def probe_scratch(img, rng, cx, cy, cell):
     return out, mask
 
 
-def probe_blob(img, rng, cx, cy, cell):
+def probe_blob(img, rng, cx, cy, cell, alpha=0.18):
     h, w = img.shape[:2]
     sig = rng.uniform(0.8, 1.4) * cell
     yy, xx = np.ogrid[:h, :w]
     a = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * sig ** 2))).astype(np.float32)
     shift = rng.choice([-1, 1]) * rng.uniform(15, 35)
     col = np.clip(img.astype(np.float32) + shift, 0, 255)
-    out = img.astype(np.float32) * (1 - 0.18 * a[..., None]) + col * (0.18 * a[..., None])
+    out = img.astype(np.float32) * (1 - alpha * a[..., None]) + col * (alpha * a[..., None])
     return np.clip(out, 0, 255).astype(np.uint8), ((a > 0.5) * 255).astype(np.uint8)
 
 
