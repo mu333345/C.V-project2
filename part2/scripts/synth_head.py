@@ -135,12 +135,15 @@ def main():
                     help="evaluate only on the probe set; the VisA test set is not touched")
     ap.add_argument("--probe-shadow", type=Path, default=None,
                     help="also score the probe dataset (mechanism check)")
+    ap.add_argument("--dump-scores", type=Path, default=None,
+                    help="also write per-image scores, for a paired bootstrap")
     ap.add_argument("--out", type=Path, default=Path("results/part2_summary/synth_head.json"))
     args = ap.parse_args()
     cats = [c for c in args.categories.split(",") if c]
 
     model = load_dino()
     results = {}
+    dumped = {}
     eff = {"train_s": [], "infer_ms": [], "params": 0, "peak_gpu_mb": 0.0}
     for cat in cats:
         train_dir = args.data_root / cat / "train" / "good"
@@ -155,7 +158,8 @@ def main():
             for name in list_images(d):
                 rgb = cv2.cvtColor(cv2.imread(str(d / name), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
                 tok, mask = feats(model, rgb)
-                test.append({"tok": tok, "mask": mask.ravel(), "grid": mask.shape, "y": label})
+                test.append({"tok": tok, "mask": mask.ravel(), "grid": mask.shape,
+                             "y": label, "name": name})
         print(f"{cat}: {len(test)} test images in {time.time() - t0:.0f}s", flush=True)
         y_test = np.array([r["y"] for r in test]) if test else None
 
@@ -216,6 +220,10 @@ def main():
                         scores.append(topk_mean(m.reshape(r["grid"])))
                 if n_scored:
                     eff["infer_ms"].append(1000.0 * (time.time() - t_inf) / n_scored)
+                if args.dump_scores:
+                    dumped[f"{cat}|{shot}|{seed}"] = {
+                        "names": [r["name"] for r in test], "labels": y_test.tolist(),
+                        "scores": [float(v) for v in scores]}
                 from sklearn.metrics import roc_auc_score
                 if not args.probe_only:
                     auc = float(roc_auc_score(y_test, scores))
@@ -257,6 +265,10 @@ def main():
     out = {"results": results, "macro_by_shot": macro, "m_per_ref": M_PER_REF,
            "efficiency": efficiency,
            "families": list(TRAIN_FAMILIES)}
+    if args.dump_scores and dumped:
+        args.dump_scores.parent.mkdir(parents=True, exist_ok=True)
+        args.dump_scores.write_text(json.dumps(dumped))
+        print(f"scores -> {args.dump_scores}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2))
     print(f"written to {args.out}")

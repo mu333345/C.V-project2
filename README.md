@@ -18,8 +18,12 @@ a test image is OK or NG and localise the defect.
 | template difference | 0.5665 ± 0.0669 | 0.8011 ± 0.0893 | 1/2/4/8-shot, 72 runs |
 | conv. autoencoder (top-1% score) | 0.8346 ± 0.0638 | 0.7410 ± 0.2132 | full normal training set |
 | SSM, self-supervised masking | 0.8608 ± 0.0554 | 0.7577 ± 0.2750 | full normal training set |
-| AnomalyDINO, 1-shot | 0.9461 ± 0.0081 | 0.9776 ± 0.0006 | 1 reference image |
-| **AnomalyDINO, 8-shot** | **0.9662 ± 0.0056** | **0.9820 ± 0.0002** | 8 reference images |
+| AnomalyDINO, 1-shot | 0.9461 ± 0.0099 | 0.9776 ± 0.0007 | 1 reference image |
+| **AnomalyDINO, 8-shot** | **0.9662 ± 0.0069** | **0.9820 ± 0.0002** | 8 reference images |
+
+All standard deviations in this README are **sample std (ddof = 1)**; the AnomalyDINO
+rows are over seeds 0/1/2 (n = 3), the Part 1 rows are over the 72 (shot, seed,
+category) runs of that baseline (n = 72).
 
 The autoencoder is *not* a few-shot method — it is trained on 430–880 normal
 images per category (see `src/baseline_ae/run.py`). It is reported as a separate
@@ -39,10 +43,10 @@ categories and the same frozen splits, 1/2/4/8 shots x seeds 0/1/2:
 
 | shots | image AUROC | pixel AUROC | inference (s/img) | peak GPU |
 |---|---|---|---|---|
-| 1 | 0.9461 ± 0.0081 | 0.9776 ± 0.0006 | 0.098 | 121.5 MB |
+| 1 | 0.9461 ± 0.0099 | 0.9776 ± 0.0007 | 0.098 | 121.5 MB |
 | 2 | 0.9532 ± 0.0047 | 0.9792 ± 0.0007 | 0.160 | 121.5 MB |
 | 4 | 0.9614 ± 0.0040 | 0.9809 ± 0.0003 | 0.212 | 121.5 MB |
-| 8 | 0.9662 ± 0.0056 | 0.9820 ± 0.0002 | 0.333 | 121.5 MB |
+| 8 | 0.9662 ± 0.0069 | 0.9820 ± 0.0002 | 0.333 | 121.5 MB |
 
 Protocol checks (not assumptions):
 
