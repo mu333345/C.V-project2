@@ -13,14 +13,14 @@
       "P4_strong": 0.9992
     },
     "cashew|8|0|probe": {
-      "P1_scratch": 0.9533333333333334,
-      "P2_blob": 0.4708,
+      "P1_scratch": 0.954,
+      "P2_blob": 0.4704,
       "P3_texture": 1.0,
-      "P4_strong": 0.9554666666666666
+      "P4_strong": 0.9536
     },
     "chewinggum|8|0|probe": {
-      "P1_scratch": 0.9948,
-      "P2_blob": 0.5914,
+      "P1_scratch": 0.9946666666666667,
+      "P2_blob": 0.5813333333333334,
       "P3_texture": 1.0,
       "P4_strong": 0.9992
     },
@@ -32,13 +32,19 @@
     },
     "pipe_fryum|8|0|probe": {
       "P1_scratch": 1.0,
-      "P2_blob": 0.4861333333333333,
+      "P2_blob": 0.486,
       "P3_texture": 1.0,
       "P4_strong": 0.9930666666666665
     }
   },
   "macro_by_shot": {},
   "m_per_ref": 20,
+  "efficiency": {
+    "params": 98817,
+    "train_s_mean": 0.39649800459543866,
+    "infer_ms_per_image": null,
+    "peak_gpu_mb": 145.33154296875
+  },
   "families": [
     "blob",
     "blob",
