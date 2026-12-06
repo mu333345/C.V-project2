@@ -59,7 +59,7 @@ q   = mean( top-k%(S) ),  k = 0.5
 
 ---
 
-## 3. 主结果（mean ± std over seeds 0/1/2）
+## 3. 主结果（8-shot，mean ± std over seeds 0/1/2）
 
 | 变体 | candle | capsules | cashew | chewinggum | fryum | pipe_fryum | **总体** |
 |---|---|---|---|---|---|---|---|
@@ -76,7 +76,7 @@ q   = mean( top-k%(S) ),  k = 0.5
 - capsules +0.85、pipe_fryum +0.43、cashew +0.16
 - chewinggum −0.38、fryum −0.09（原本已饱和 0.98–0.99，略降）
 
-### 3.1 显著性检验（图级配对 bootstrap）
+### 3.1 显著性检验（图级配对 bootstrap，8-shot）
 
 上表的 ± 是 **3 个 seed 之间的离散度**，不能当作显著性证据：seed 配对检验 n=3，
 双侧符号检验能达到的最小 p 就是 0.25。因此在**图级**做配对 bootstrap。
@@ -113,6 +113,55 @@ AUROC 用成对比较矩阵精确计算（等价于 sklearn，见 `scripts/boots
 > 降为 +0.002（CI [−0.003, +0.007]），不再显著。
 
 完整数值见 `part2/results/part2_summary/part3_bootstrap.json`。
+
+### 3.2 跨 shot 稳定性（§6.2 "Few-Shot Stability"）
+
+课程要求**每个 shot 档位**都报告 seeds 0/1/2 的 mean±std，并在**相同参考图**下比较官方与改进方法。
+上面两节只覆盖 8-shot，本节补齐 1/2/4 shot。
+
+**复现性校验**：服务器原先只保存了 8-shot 的 anomaly maps。重跑 8-shot/seed 0 后，
+960 个 patch-distance 图与原始结果 **md5 逐字节相同**，说明重跑环境无漂移，跨 shot 可比。
+1/2/4 shot 使用同一个 `launch.py`、同一 `PART2_N_CALIB=20`、同一
+`ref_pool[seed·n : (seed+1)·n]` 确定性选片规则 → 与官方是**同一批参考图**。
+（生成 maps 时加 `--no-eval_segm`：全分辨率 TIFF 单个 shot 就有 11 GB，而本方法不改动像素图。）
+
+| shots | 官方 AnomalyDINO | 改进（3×3 支撑 + top-0.5%） | Δ |
+|---|---|---|---|
+| 1 | 0.9454 ± 0.0100 | 0.9499 ± 0.0125 | +0.0044 |
+| 2 | 0.9525 ± 0.0059 | 0.9599 ± 0.0043 | +0.0074 |
+| 4 | 0.9609 ± 0.0048 | 0.9668 ± 0.0035 | +0.0059 |
+| 8 | 0.9659 ± 0.0069 | 0.9713 ± 0.0054 | +0.0054 |
+
+两列由同一条打分代码产生（top-1% vs 支撑打分）。与 `summary.json` 中的官方记录值相差 ≤ 0.0008，
+因为基线在原始 32×35 patch 网格上计算、官方记录用上采样后的图；Δ 是配对差值，不受该偏移影响。
+
+**逐 seed 的 Δ 全部为正（12/12）**：1-shot +0.0098/+0.0002/+0.0033，
+2-shot +0.0101/+0.0068/+0.0053，4-shot +0.0096/+0.0047/+0.0033，8-shot +0.0065/+0.0036/+0.0061。
+
+图级配对 bootstrap（做法同 §3.1）：
+
+| shots | 总体 Δ | 95% CI | p（双侧） | 去掉 candle 后 Δ | p |
+|---|---|---|---|---|---|
+| 1 | +0.0044 | [−0.0024, +0.0112] | 0.21 | +0.0015 | 0.71 |
+| 2 | +0.0074 | [+0.0010, +0.0138] | **0.020** | +0.0040 | 0.25 |
+| 4 | +0.0059 | [+0.0004, +0.0115] | **0.038** | +0.0029 | 0.34 |
+| 8 | +0.0054 | [+0.0003, +0.0107] | **0.037** | +0.0020 | 0.46 |
+
+**解读**
+
+- 增益在**每个 shot 档位都为正**，幅度不随 shot 数剧烈变化（+0.44 ~ +0.74 个点），
+  说明 8-shot 的结果不是偶然。
+- **逐类结构在各档位高度一致**：candle 每个 shot 都贡献 +1.93/+2.44/+2.09/+2.26 个点；
+  chewinggum 每个 shot 都小幅变差（−0.35 ~ −0.55）。与 shot 数无关的模式说明这是**类别属性**
+  （缺陷成片 vs 类别已饱和且异常孤立），而不是采样噪声。
+- **1-shot 是唯一不显著的档位**（p=0.21）：记忆库只有一张参考图，支撑度判据能提供的信息不足，
+  但方向仍为正。
+- 剔除 candle 后各档位均不显著（p=0.25–0.71），与 §3.1 一致：**显著性主要由 candle 承担**。
+
+因此准确的结论是：**在 1/2/4/8 shot 上稳定复现的小幅提升，主要作用于缺陷成片的类别（candle），
+对已饱和类别（chewinggum）有轻微代价**——而不是无差别的通用增益。
+
+数值见 `part2/results/part2_summary/part3_{score,bootstrap}_{1,2,4,8}shot.json` 与 `part3_shot_sweep.json`。
 
 ---
 
@@ -169,6 +218,23 @@ python scripts/spatial_support_score.py --maps-root $M --seeds 0 1 2 \
 # 3.1 的显著性检验（约 3 秒，B=10000）
 python scripts/bootstrap_part3.py --maps-root $M --seeds 0 1 2 --B 10000 \
        --out results/part2_summary/part3_bootstrap.json
+```
+
+### 3.2 跨 shot 复现（1/2/4 shot 需先生成 maps）
+
+```bash
+# 每个 shot 档位 × 3 seeds，约 15 分钟/seed，只存 .npy（TIFF 会让单档 11 GB）
+cd part2 && for S in 1 2 4; do bash scripts/run_shots.sh $S; done
+
+M1=results_VisA/dinov2_vits14_448
+for S in 1 2 4; do
+  python scripts/spatial_support_score.py --maps-root $M1/${S}-shot_preprocess=agnostic/anomaly_maps \
+         --seeds 0 1 2 --no-ablation --out results/part2_summary/part3_score_${S}shot.json
+  python scripts/bootstrap_part3.py --maps-root $M1/${S}-shot_preprocess=agnostic/anomaly_maps \
+         --seeds 0 1 2 --B 10000 --out results/part2_summary/part3_bootstrap_${S}shot.json
+done
+cp results/part2_summary/part3_score.json results/part2_summary/part3_score_8shot.json
+python scripts/compare_shots_part3.py --shots 1 2 4 8
 ```
 
 `spatial_support_score.py` 的输出包含每个变体、每个类别、每个 seed 的 AUROC，可直接生成报告表格；
