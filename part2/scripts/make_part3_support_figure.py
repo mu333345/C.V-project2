@@ -43,6 +43,13 @@ def topk_mean(d, pct=PCT):
     return float(flat[:k].mean())
 
 
+def score_select_raw(d, pct=PCT):
+    """Select with the support map, report the raw distance (plan section 7)."""
+    s = uniform_filter(d, size=POOL, mode="nearest").ravel()
+    k = max(1, int(round(s.size * pct / 100.0)))
+    return float(np.asarray(d).ravel()[np.argpartition(s, -k)[-k:]].mean())
+
+
 def topk_mask(d, pct=PCT):
     d = np.asarray(d, dtype=np.float64)
     k = max(1, int(round(d.size * pct / 100.0)))
@@ -51,7 +58,7 @@ def topk_mask(d, pct=PCT):
     return m.reshape(d.shape)
 
 
-def collect(maps_root, data_root):
+def collect(maps_root, data_root, score_fn):
     rows = []
     for c in CATS:
         cat_rows = []
@@ -72,7 +79,7 @@ def collect(maps_root, data_root):
                     "gt": (None if split == "good" else
                            os.path.join(data_root, c, "ground_truth", split, stem + ".png")),
                     "score_base": topk_mean(d),
-                    "score_supp": topk_mean(uniform_filter(d, size=POOL, mode="nearest")),
+                    "score_supp": score_fn(d),
                 })
         for key, thr_key in (("score_base", "thr_base"), ("score_supp", "thr_supp")):
             thr = float(np.percentile([r[key] for r in cat_rows if r["split"] == "good"], 95))
@@ -161,12 +168,14 @@ def show_panels(ax_row, r):
     def verdict(score, thr):
         return "NG" if score >= thr else "OK (missed)"
 
+    reported = "D" if r.get("op") == "select_raw" else "S"
     heat(ax_row[0], d, f"D (raw): {r['score_base']:.3f} vs thr {r['thr_base']:.3f}"
                       f" -> {verdict(r['score_base'], r['thr_base'])}")
-    heat(ax_row[1], s, f"S = 3x3 mean(D): {r['score_supp']:.3f} vs thr {r['thr_supp']:.3f}"
-                       f" -> {verdict(r['score_supp'], r['thr_supp'])}")
+    heat(ax_row[1], s, "S = 3x3 mean(D)")
     sel(ax_row[2], d, f"D top-1% selection\n{r['hit_d'] * 100:.0f}% of cells on the defect")
-    sel(ax_row[3], s, f"S top-1% selection\n{r['hit_s'] * 100:.0f}% of cells on the defect")
+    sel(ax_row[3], s, f"select top-1%(S), report {reported}: {r['score_supp']:.3f}"
+                      f" vs thr {r['thr_supp']:.3f} -> {verdict(r['score_supp'], r['thr_supp'])}"
+                      f"\n{r['hit_s'] * 100:.0f}% of cells on the defect")
 
 
 def main():
@@ -177,11 +186,15 @@ def main():
     ap.add_argument("--seed", default="0")
     ap.add_argument("--out", default="results/part2_summary/part3_support_cases.png")
     ap.add_argument("--json", default="results/part2_summary/part3_counts.json")
+    ap.add_argument("--operator", choices=["support", "select_raw"], default="support",
+                    help="support: report mean(S[idx]); select_raw: report mean(D[idx])")
     args = ap.parse_args()
 
     maps_root = os.path.join(args.results, f"{args.shot}-shot_preprocess=agnostic",
                              "anomaly_maps", f"seed={args.seed}")
-    rows = collect(maps_root, args.data_root)
+    score_fn = (score_select_raw if args.operator == "select_raw"
+                else (lambda d: topk_mean(uniform_filter(d, size=POOL, mode="nearest"))))
+    rows = collect(maps_root, args.data_root, score_fn)
 
     # ---- FN / FP counts -------------------------------------------------
     counts = {}
@@ -208,6 +221,8 @@ def main():
 
     # ---- figure ---------------------------------------------------------
     picked = pick_cases(rows)
+    for r in picked:
+        r["op"] = args.operator
     fig, axes = plt.subplots(len(picked), 4, figsize=(13, 3.3 * len(picked)))
     for ax_row, r in zip(np.atleast_2d(axes), picked):
         show_panels(ax_row, r)
@@ -219,7 +234,7 @@ def main():
     fig.savefig(args.out, dpi=150)
     print(f"figure -> {args.out}")
 
-    out = {"shot": args.shot, "seed": args.seed,
+    out = {"shot": args.shot, "seed": args.seed, "operator": args.operator,
            "protocol": "per-method threshold = p95 of normal test scores (display only; "
                        "the demo threshold must come from the calibration images)",
            "counts": counts,

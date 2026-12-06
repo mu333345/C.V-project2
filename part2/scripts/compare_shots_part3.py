@@ -38,6 +38,8 @@ def per_seed_overall(variant: dict) -> np.ndarray:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots", nargs="+", type=int, default=[1, 2, 4, 8])
+    ap.add_argument("--variant", default=SUPP,
+                    help="name of the improved variant inside the score json")
     ap.add_argument("--summary-dir", type=Path, default=Path("results/part2_summary"))
     ap.add_argument("--out", type=Path,
                     default=Path("results/part2_summary/part3_shot_sweep.json"))
@@ -50,7 +52,7 @@ def main() -> None:
             print(f"[skip] {p} missing")
             continue
         d = json.loads(p.read_text())
-        b, s = d["variants"][BASE], d["variants"][SUPP]
+        b, s = d["variants"][BASE], d["variants"][args.variant]
         tb, ts = per_seed_overall(b), per_seed_overall(s)
         table[shot] = {
             "seeds": d["seeds"],
@@ -66,7 +68,7 @@ def main() -> None:
         }
 
     # ---- markdown -------------------------------------------------------
-    print("| shots | official AnomalyDINO | improved (3x3 support, top-1%) | Δ |")
+    print(f"| shots | official AnomalyDINO | improved ({args.variant}) | Δ |")
     print("|---|---|---|---|")
     for shot, v in table.items():
         print(f"| {shot} | {v['official']['mean']:.4f} ± {v['official']['std']:.4f} "

@@ -54,6 +54,20 @@ def score_support(m: np.ndarray, pool: int = 3, pct: float = 1.0) -> float:
     return topk_mean(uniform_filter(m, size=pool, mode="nearest"), pct)
 
 
+def score_select_raw(m: np.ndarray, pool: int = 3, pct: float = 1.0) -> float:
+    """Pre-registered decoupled operator (part3_plan.md section 7).
+
+    Select with the support map, report with the raw distance:
+        idx = top-pct%( 3x3mean(D) );  q = mean( D[idx] )
+    Same pool and percentile as score_support; only the selection/scoring coupling
+    changes, so the smoothing no longer dilutes the magnitude of a real defect.
+    """
+    s = uniform_filter(m, size=pool, mode="nearest").ravel()
+    k = max(1, int(round(s.size * pct / 100.0)))
+    idx = np.argpartition(s, -k)[-k:]
+    return float(m.ravel()[idx].mean())
+
+
 def load_seed(maps_root: Path, seed: int, cat: str):
     recs = []
     for split, label in (("good", 0), ("bad", 1)):
@@ -80,8 +94,10 @@ def main() -> None:
         return f"top-{p:g}%"
 
     primary = f"mean{args.pool} + {tag(args.pct)}"
+    decoupled = f"select{args.pool}(S) + raw D ({tag(args.pct)})"
     variants = {"baseline (top-1%)": score_baseline,
-                primary: lambda m: score_support(m, args.pool, args.pct)}
+                primary: lambda m: score_support(m, args.pool, args.pct),
+                decoupled: lambda m: score_select_raw(m, args.pool, args.pct)}
     if not args.no_ablation:
         for p in (0.1, 0.5, 2.0):
             variants[f"mean{args.pool} + {tag(p)}"] = lambda m, p=p: score_support(m, args.pool, p)
