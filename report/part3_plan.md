@@ -390,3 +390,52 @@ PDF 的 Direction F 明确要求 risk-coverage 曲线与固定 FPR 下的 FNR，
 若将来重开 F，基线必须换成不依赖 `q_D` 的量（例如基于校准集的风险估计）。
 
 按 §9.4 与主计划 §4.2，F **终止**，不回头。
+
+---
+
+## 10. 冻结清单与 held-out 预注册（2026-12-06，跑之前单独提交）
+
+> 对应 `QA/part3/PART3_MASTER_PLAN.md` §3.3 与 §5。**本节在任何 held-out 运行之前提交。**
+
+### 10.1 被冻结的方法
+
+```
+q = mean( top-1%( 3x3mean(D) ) )        # 即候选 C 的最终形态
+```
+
+| 项 | 冻结值 |
+|---|---|
+| 算子 | `S = uniform_filter(D, size=3, mode='nearest')`，`q = mean(top-1%(S))` |
+| 超参 | `pool=3`, `pct=1.0`, `resolution=448`, `dinov2_vits14`, `preprocess=agnostic`, `k_neighbors=1`, `faiss_on_cpu` |
+| 参考图 | `ref_pool[seed·n:(seed+1)·n]`，前 20 张正常图作校准保留（`PART2_N_CALIB=20`） |
+| shots / seeds | **1 / 2 / 4 / 8** × **0 / 1 / 2** |
+| 评测 | image AUROC，逐类 + 六类等权均值；**不使用阈值**（因此 held-out 不做 FN/FP 计数） |
+| 代码版本 | commit `556d72d`；`spatial_support_score.py` `0c9f66db…`、`run_shots.sh` `5be33853…`、`launch.py` `2644c14f…`、`run_anomalydino.py` `17be5b8a…`、`detection.py` `db4b3e00…` |
+
+### 10.2 held-out 数据
+
+`macaroni1, macaroni2, pcb1, pcb2, pcb3, pcb4`（VisA 剩下 6 类），**本项目此前从未在其上运行任何方法**。
+原始数据来自共享盘 `/data/disk1/shared/aiaa3201/project2_anomaly/VisA`，按同一 `1cls.csv` 转换。
+
+### 10.3 逐类预测（写死；依据**领域常识**，未查看任何 held-out 图像或 GT）
+
+| 类别 | 预测符号 | 预测幅度 | 理由 |
+|---|---|---|---|
+| macaroni1 | 0 或 + | 0 ~ +1.0 | 意面缺陷多为裂纹/缺料，成片 |
+| macaroni2 | 0 或 + | 0 ~ +1.0 | 同上 |
+| pcb1 | 0 或 − | −1.0 ~ 0 | PCB 缺陷（缺铜/短路/划伤）只占 1–3 个 patch，平滑稀释 |
+| pcb2 | 0 或 − | −1.0 ~ 0 | 同上 |
+| pcb3 | 0 或 − | −1.0 ~ 0 | 同上 |
+| pcb4 | 0 或 − | −1.0 ~ 0 | 同上 |
+| **总体（六类均值）** | **0 或 −** | **−0.5 ~ +0.3** | 4 个 PCB 拖累 |
+
+### 10.4 判据与失败处理
+
+- **机制边界**：六类中 ≥5 类符号命中 = 预测得到支持；≤3 类 = 预测失败（照报）。
+- **成功/失败之后**：不回改方法、不剔除类别、不换 seed、不调 `pool`/`pct`。
+- held-out 无论结果如何**只用这一次**。
+
+### 10.5 不做的事
+
+在 held-out 上比较第二个方法、用它调阈值/超参、用它的 GT 挑选定性案例（如需要，须在 10.3 提交之后）、
+因某类结果差而删除该类。
