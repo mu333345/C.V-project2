@@ -26,6 +26,26 @@ All standard deviations in this README are **sample std (ddof = 1)**; the Anomal
 rows are over seeds 0/1/2 (n = 3), the Part 1 rows are over the 72 (shot, seed,
 category) runs of that baseline (n = 72).
 
+## Visual results
+
+| Part 1: one failure case per category | Part 3: official map vs discriminator |
+|---|---|
+| ![Part 1 cases](report/cvpr/fig/fig2_part1_cases.png) | ![Part 3 cases](report/assets/part3_cases.png) |
+
+Part 1 (left, input / ground truth / difference map): the strongest residuals sit
+on highlights and edges rather than on the annotated defect, which is why the
+template model localises (0.80 pixel AUROC) but cannot decide (0.57 image AUROC).
+
+Part 3 (right): the official score puts 91 % and 55 % of its top-1 % cells on the
+defect, the discriminator 36 % and 0 %. It detects, but does not localise.
+
+![Part 2 vs shot count](report/cvpr/fig/fig3_part2_shots.png)
+
+Part 2: six-category mean image AUROC against the number of references.
+
+The full write-up is in [`report/cvpr/main.pdf`](report/cvpr/main.pdf)
+(LaTeX sources in `report/cvpr/`).
+
 The autoencoder is *not* a few-shot method — it is trained on 430–880 normal
 images per category (see `src/baseline_ae/run.py`). It is reported as a separate
 reference point.
@@ -171,6 +191,39 @@ python scripts/verify_part2.py                                        # 25/25 ch
 
 Part 2 uses the same splits/ as Part 1 (it does not resample references), so the numbers above
 are directly comparable to the template and autoencoder rows.
+
+## Reproducing Part 3
+
+Part 3 is one improvement: a lightweight discriminator trained on synthetic defect
+variants of the same references, with everything else unchanged. The failure mode it
+targets is measured with training data alone — the probe protocol injects defects
+into normal training images and reads no test image.
+
+```bash
+cd part2
+
+# main result: 4 shots x 3 seeds x 6 categories (GPU, ~1.5 h)
+python scripts/synth_head.py --shots 1 2 4 8 --seeds 0 1 2
+
+# pixel AUROC of the discriminator (saves per-patch maps, then scores them
+# with the same evaluator Part 2 uses)
+python scripts/head_maps.py maps
+python scripts/head_maps.py pixel
+
+# the probe protocol: build the shadow dataset, score it with the unmodified
+# Part 2 method, then analyse per family
+python scripts/synth_probe.py build
+#   run launch.py on the shadow root with --tag probe, then:
+python scripts/synth_probe.py analyze
+
+# paired bootstrap for the per-category deltas, and the qualitative figure
+python scripts/paired_bootstrap_head.py
+python scripts/make_part3_cases.py
+```
+
+The probes, the discriminator, the amplitude control and the alpha sweep are each
+pre-registered in `report/part3_plan.md`; every number in
+`report/part3_results.md` points at a json under `results/part2_summary/`.
 
 ## Environment notes
 
