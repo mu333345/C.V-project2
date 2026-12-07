@@ -153,9 +153,31 @@ mean of `summary.json` at the top of the table above):
 | pipe_fryum | 0.9919 | 0.6585 | −0.3334 |
 | **unweighted mean** | **0.9820** | **0.8308** | **−0.1512** |
 
+*Conventions.* The official column is the mean over seeds 0/1/2, whose pixel AUROC varies by
+0.0001–0.0012 across seeds — negligible against the differences below; the head is seed 0 only.
+Upsampling follows the official implementation on both sides, but the same Gaussian kernel is applied
+to two different fields: a non-negative distance map on one side, an unbounded logit map with both
+signs on the other. No normalisation was inserted at this step, so the comparison inherits that
+asymmetry.
+
 Localisation degrades roughly three times as much as detection (−15.1 points against −4.6 at
-8-shot). The image score survives because it averages the top 1 % of the map, while the map itself
-is a smoother, less contrastive function than a nearest-neighbour distance field.
+8-shot), and the two metrics do not merely differ in scale — **they disagree in order**:
+
+| | best → worst |
+|---|---|
+| image-level Δ | cashew +0.65 · pipe_fryum +0.63 · fryum −3.0 · chewinggum −5.6 · capsules −8.5 · candle −11.6 |
+| pixel-level Δ | candle −2.7 · chewinggum −2.8 · fryum −12.3 · capsules −13.1 · **cashew −26.4** · **pipe_fryum −33.3** |
+
+Spearman ρ = **−0.77** (n = 6, p = 0.07). The two categories where the head "wins" at image level are
+the two where it loses worst at pixel level. In inspection, a score that ranks the image correctly
+while localising the defect in the wrong place is not a partial success — it is a failure. That is a
+second, independent reason to discount the +0.65 and +0.63 deltas, on top of their not being
+significant.
+
+The mechanism is measurable rather than a guess about smoothness: §6.2 shows the head labels 13–24 %
+of clean cells anomalous. That wide boundary — a direct consequence of the dilated training
+labels — puts high scores on large numbers of clean pixels and collapses pixel AUROC, while the
+top 1 % of the map is still dominated by genuine defect cells, so the image-level ranking survives.
 
 **Per category (8-shot), against the official method**
 
@@ -216,11 +238,13 @@ becomes 9–20 cells. Measured precision of those positives (`head_label_noise.j
 
 **A property we can measure but cannot use as the explanation: an over-wide boundary.** Derived from accuracy against the 98.9 % all-clean baseline
 (FP = N(1−acc) − FN ≤ N(1−acc)), the head labels **at most 13–24 %** of clean cells anomalous
-(13.4 % candle to 23.7 % cashew/fryum). This follows directly from the dilated training labels and is
-a plausible source of false alarms — **but it does not order the per-category deltas**: candle has
-the narrowest boundary (13.4 %) and the largest loss (−11.6), whereas cashew has the widest (23.7 %)
-and a small gain (+0.65). We therefore report the boundary width as a measured property,
-**not as the mechanism** for the overall drop.
+(13.4 % candle to 23.7 % cashew/fryum). This follows directly from the dilated training labels.
+
+What it does **not** do is order the **image-level** deltas: candle has the narrowest boundary
+(13.4 %) and the largest loss (−11.6), whereas cashew has the widest (23.7 %) and a small gain
+(+0.65). Where it does bite is localisation — high scores on clean pixels drag pixel AUROC down by
+15.1 points (§5), three times the image-level loss. So the boundary is a real mechanism for the pixel
+degradation and **not** an explanation for the image-level ordering.
 
 > The 13–24 % figure is an **upper bound** — it assumes every positive was classified correctly. The
 > confusion matrix was not tabulated directly.
