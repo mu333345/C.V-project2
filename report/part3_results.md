@@ -179,6 +179,18 @@ of clean cells anomalous. That wide boundary — a direct consequence of the dil
 labels — puts high scores on large numbers of clean pixels and collapses pixel AUROC, while the
 top 1 % of the map is still dominated by genuine defect cells, so the image-level ranking survives.
 
+**Figure 1** — `assets/part3_cases.png`. Two real test images; columns are input, ground truth,
+official map, head map. Both maps are upsampled identically for display and min–max scaled per
+panel; raw scores are on different scales and are **not** comparable between methods.
+
+- **candle 094** — the official map puts **91 %** of its top-1 % cells on the defect; the head puts
+  **36 %** and spreads heat across the whole scene.
+- **cashew 089** — the head scores the image high (0.543), but **none** of its top-1 % cells land on
+  the defect, against 55 % for the official map.
+
+The two cases are the aggregate picture at the level of a single image: the head detects, but does
+not localise.
+
 **Per category (8-shot), against the official method**
 
 | category | official | discriminator | Δ |
