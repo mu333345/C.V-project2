@@ -209,7 +209,11 @@ and a small gain (+0.65). We therefore report the boundary width as a measured p
 
 ### 6.3 The largest effect we cannot explain: candle (−11.6)
 
-Candle is the worst category by a wide margin and §6.2 explicitly does not account for it. A
+Candle is the worst category by a wide margin and §6.2 explicitly does not account for it. The
+contrast with the probes is stark: on synthetic candle defects the head is the **best of the six**
+(α = 0.90: 0.970 against 0.889, +8.1), while on real candle defects it is the **worst** (0.819
+against 0.935, −11.6). Whatever the head learned about candle, it is a property of the synthetic
+generator, not of the real defect. A
 plausible direction: in this dataset patch distance on candle correlates strongly with brightness
 (ρ = 0.73; the top 1 % of distances average brightness 222 against an image mean of 121, a 1.83×
 ratio — `part3_A_lighting_negative.md`). A head trained on high-contrast synthetic defects would be
@@ -248,19 +252,16 @@ Same geometry and hue, α ∈ {0.18, 0.30, 0.50, 0.70, 0.90}, both methods run o
 | 0.30 | 0.546 | 0.607 | +0.061 | **0.0014** | no |
 | 0.50 | 0.632 | 0.650 | +0.018 | 0.34 | no |
 | **0.70** | **0.710** | **0.733** | **+0.023** | **0.20** | **yes** |
-| **0.90** | **0.748** | *not measured* | — | — | **yes** |
+| **0.90** | **0.748** | **0.750** | **+0.0015** | **0.91** | **yes** |
 
-Two settings satisfy the pre-registered condition — α = 0.70 and α = 0.90, the two ends of the band.
-The head was evaluated at α = 0.70; at α = 0.90 the GPU was occupied by another user's job for the
-whole window and the head run did not complete, so that cell is left empty rather than filled with a
-partial result.
+Two settings satisfy the pre-registered condition — α = 0.70 and α = 0.90, the two ends of the band —
+and the head was evaluated at both (`a090_paired_bootstrap.json`).
 
 **Reported in the order the pre-registration demands:**
 
-1. **Main result: at the operational point where the head was evaluated (α = 0.70), it gains 2.3
-   points and the difference is not significant (p = 0.20).** The protocol admits two comparable
-   settings, α = 0.70 and α = 0.90; only the first was measured for the head, so the claim is
-   "no significant difference where we could measure", not "at the only admissible point".
+1. **Main result: at both operational points the protocol admits, the difference is not significant**
+   — α = 0.70: +2.3 points (p = 0.20); α = 0.90: +0.15 points (p = 0.91). The probe has
+   discriminating power at both, the comparison was carried out, and no difference was detected.
 2. At α = 0.30 the gain is +6.1 points with p = 0.0014 — but the official score is only 0.546 there,
    **outside the comparable band**, with both methods near chance. It is a **marginal observation**,
    not the main result.
@@ -269,7 +270,7 @@ partial result.
 
 |  | baseline **has** signal | baseline has **no** signal |
 |---|---|---|
-| **in-distribution** (synthetic probes) | α = 0.70: +2.3, **n.s.**; α = 0.90: not measured for the head | α = 0.30: +6.1, **significant**; α = 0.18: tie |
+| **in-distribution** (synthetic probes) | α = 0.70: +2.3, **n.s.**; α = 0.90: +0.15, **n.s.** | α = 0.30: +6.1, **significant**; α = 0.18: tie |
 | **out-of-distribution** (real VisA) | **−4.55 points** (8-shot) | **not measured** |
 
 > **The discriminator's advantage exists only where the baseline has no signal; once the baseline
