@@ -190,13 +190,13 @@ truth, `head_patch_eval.json`):
 training failure. (Accuracy is unusable here: 99 % of cells are clean and the all-clean baseline
 scores 0.989.)
 
-### 6.2 Two real reasons
+### 6.2 What the measurements do and do not explain
 
-**Label noise.** Positives are taken from a 3×3 dilation of the injection mask; a 1–4 cell blob
+**A cause we can name: label noise.** Positives are taken from a 3×3 dilation of the injection mask; a 1–4 cell blob
 becomes 9–20 cells. Measured precision of those positives (`head_label_noise.json`) is **0.31**
 (blob 0.34, texture 0.34, scratch 0.20) — roughly **two thirds of the "defect" patches are clean**.
 
-**An over-wide boundary.** Derived from accuracy against the 98.9 % all-clean baseline
+**A property we can measure but cannot use as the explanation: an over-wide boundary.** Derived from accuracy against the 98.9 % all-clean baseline
 (FP = N(1−acc) − FN ≤ N(1−acc)), the head labels **at most 13–24 %** of clean cells anomalous
 (13.4 % candle to 23.7 % cashew/fryum). This follows directly from the dilated training labels and is
 a plausible source of false alarms — **but it does not order the per-category deltas**: candle has
