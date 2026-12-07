@@ -154,7 +154,7 @@ candle 的试点数值作为 pilot 记录在案，不进入正式结果表。
 **推论**：要修它，必须引入**与语义特征正交的信息源**。颜色统计是现成的选择——
 它与 DINOv2 的语义不变性相反，对局部颜色变化敏感，且不需要训练。
 
-**文献依据（把这里的措辞钉住，不许过度归因）**
+**文献依据**
 
 1. DINOv2 的预训练配方在**每个 crop** 上施加颜色抖动：brightness 0.8、contrast 0.8、saturation 0.4、
    hue 0.2，p=0.8，另有 random grayscale p=0.2（Oquab et al., *DINOv2*, TMLR 2024）。
