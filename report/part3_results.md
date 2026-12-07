@@ -139,6 +139,24 @@ mean of `summary.json` at the top of the table above):
 | pipe_fryum | 0.9109 | 0.8716 | 0.9595 | 0.9713 |
 | **unweighted mean** | **0.8188** | **0.8515** | **0.9002** | **0.9206** |
 
+**Pixel AUROC (8-shot)** — the head's 32×35 logit maps upsampled with the official `dists2map`
+(σ = 4) and scored by `src/common/eval.pixel_auroc`, so Part 2 and Part 3 use one implementation
+(`head_pixel_auroc.json`; official values from `summary.json`):
+
+| category | official | head | Δ |
+|---|---|---|---|
+| candle | 0.9839 | 0.9565 | −0.0273 |
+| capsules | 0.9557 | 0.8242 | −0.1314 |
+| cashew | 0.9932 | 0.7293 | −0.2640 |
+| chewinggum | 0.9955 | 0.9676 | −0.0278 |
+| fryum | 0.9721 | 0.8487 | −0.1234 |
+| pipe_fryum | 0.9919 | 0.6585 | −0.3334 |
+| **unweighted mean** | **0.9820** | **0.8308** | **−0.1512** |
+
+Localisation degrades roughly three times as much as detection (−15.1 points against −4.6 at
+8-shot). The image score survives because it averages the top 1 % of the map, while the map itself
+is a smoother, less contrastive function than a nearest-neighbour distance field.
+
 **Per category (8-shot), against the official method**
 
 | category | official | discriminator | Δ |
@@ -304,6 +322,5 @@ and on real defects it costs **4.55 points**.
 4. **Label precision 0.31 and a small training budget** (160 synthetic images, 200 full-batch steps):
    §6 should be read as "under this supervision strength". Retraining with clean labels was **not**
    done, because that would mean changing the design after seeing the probe result.
-5. **Pixel AUROC was not computed for the head.** It produces per-patch scores that would need the
-   official upsampling and evaluation code; this round did not run it. This is a known gap against
-   §6.2 of the assignment.
+5. **Pixel AUROC is reported at 8-shot only** (§5). The head writes one map per (shot, seed) and the
+   round covered 8-shot × seed 0; the other eleven configurations were not upsampled and scored.
