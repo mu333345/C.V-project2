@@ -209,16 +209,23 @@ and a small gain (+0.65). We therefore report the boundary width as a measured p
 
 ### 6.3 The largest effect we cannot explain: candle (−11.6)
 
-Candle is the worst category by a wide margin and §6.2 explicitly does not account for it. The
-contrast with the probes is stark: on synthetic candle defects the head is the **best of the six**
-(α = 0.90: 0.970 against 0.889, +8.1), while on real candle defects it is the **worst** (0.819
-against 0.935, −11.6). Whatever the head learned about candle, it is a property of the synthetic
-generator, not of the real defect. A
-plausible direction: in this dataset patch distance on candle correlates strongly with brightness
-(ρ = 0.73; the top 1 % of distances average brightness 222 against an image mean of 121, a 1.83×
-ratio — `part3_A_lighting_negative.md`). A head trained on high-contrast synthetic defects would be
-expected to fire on specular highlights. **We did not test this directly**, so it is a hypothesis
+Candle is the worst category by a wide margin, and §6.2 does not account for it. The same category
+is where the head performs best on the probes at α = 0.90 — a **strong** defect, not the faint one
+of §2 — gaining +8.1 points (0.970 vs 0.889). On real candle images the sign reverses: −11.6
+(0.819 vs 0.935).
+
+This is a statement about where the advantage lives, not about what the head learned. Two
+mechanisms are consistent with it — the head may fail to fire on real candle defects, or it may fire
+on structure that is not a defect — and neither was measured here. In this dataset patch distance on
+candle correlates strongly with brightness (ρ = 0.73; the top 1 % of distances average brightness 222
+against an image mean of 121, a 1.83× ratio — `part3_A_lighting_negative.md`), so a head trained on
+high-contrast synthetic defects is expected to fire on specular highlights. That is a hypothesis
 offered for the next iteration, not a result.
+
+The category ranks should be read alongside the macro: at α = 0.90 the overall gain is only +0.15
+(p = 0.91), because candle's +8.1 and pipe_fryum's +6.9 are offset by fryum (−8.5), cashew (−3.4) and
+chewinggum (−2.1). Per-class confidence intervals were not computed, so the ordering among the
+categories is illustrative, not established.
 
 ### 6.5 Directions refuted (each pre-registered, run, and rejected by the data)
 
@@ -253,6 +260,10 @@ Same geometry and hue, α ∈ {0.18, 0.30, 0.50, 0.70, 0.90}, both methods run o
 | 0.50 | 0.632 | 0.650 | +0.018 | 0.34 | no |
 | **0.70** | **0.710** | **0.733** | **+0.023** | **0.20** | **yes** |
 | **0.90** | **0.748** | **0.750** | **+0.0015** | **0.91** | **yes** |
+
+α = 0.90 is the *strong* end of the same blob family — the blind spot of §2 sits at α = 0.18, four
+orders of magnitude weaker in feature shift (0.030 vs 0.198). A difference at 0.90 therefore says
+nothing about whether the blind spot was fixed.
 
 Two settings satisfy the pre-registered condition — α = 0.70 and α = 0.90, the two ends of the band —
 and the head was evaluated at both (`a090_paired_bootstrap.json`).
