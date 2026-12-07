@@ -1,5 +1,10 @@
 \section{Related Work}
 
+The evaluation protocol this report follows originates with MVTec~AD~\cite{bergmann2019mvtec},
+which established the normal-only training / anomalous-testing split and the image and pixel
+AUROC pair used to score it. VisA~\cite{zou2022spot} extends the same protocol to a wider set of
+object and texture categories and is the benchmark used throughout this paper.
+
 \paragraph{Reconstruction and synthesis.}
 Early normal-only detectors reconstruct the test image and score the residual, or
 synthesise defects and learn to segment them. DRAEM~\cite{zavrtanik2021draem}
@@ -35,4 +40,4 @@ discriminator; it is the closest structural relative of our Part~3 improvement,
 which likewise adds a learned head on frozen features. The difference is that our
 head is trained per (category, shot, seed) from the references themselves, and that
 we report the case where the added head loses to the nearest-neighbour rule it
-replaces. VisA~\cite{zou2022spot} is the benchmark throughout.
+replaces.
