@@ -9,7 +9,7 @@ a test image is OK or NG and localise the defect.
 | Part 1 | template difference (classical baseline) | ✅ done |
 | Part 1 (optional) | convolutional autoencoder | ✅ done |
 | Part 2 | AnomalyDINO (DINOv2 patch features + kNN) | ✅ done (1/2/4/8-shot, seeds 0-2) |
-| Part 3 | one improvement over AnomalyDINO | planned |
+| Part 3 | one improvement: lightweight discriminator on synthetic defects (Direction C) | ✅ done — negative overall, reported in full in `report/part3_results.md` |
 
 ## Results so far (VisA, six categories, seeds 0/1/2)
 
@@ -20,6 +20,7 @@ a test image is OK or NG and localise the defect.
 | SSM, self-supervised masking | 0.8608 ± 0.0554 | 0.7577 ± 0.2750 | full normal training set |
 | AnomalyDINO, 1-shot | 0.9461 ± 0.0099 | 0.9776 ± 0.0007 | 1 reference image |
 | **AnomalyDINO, 8-shot** | **0.9662 ± 0.0069** | **0.9820 ± 0.0002** | 8 reference images |
+| Part 3 discriminator, 8-shot | 0.9206 ± 0.0061 | 0.8308 | same references, same protocol — 4.6 points worse on detection, 15.1 on localisation |
 
 All standard deviations in this README are **sample std (ddof = 1)**; the AnomalyDINO
 rows are over seeds 0/1/2 (n = 3), the Part 1 rows are over the 72 (shot, seed,
