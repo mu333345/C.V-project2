@@ -65,8 +65,8 @@ categories and the same frozen splits, 1/2/4/8 shots x seeds 0/1/2:
 | shots | image AUROC | pixel AUROC | inference (s/img) | peak GPU |
 |---|---|---|---|---|
 | 1 | 0.9461 ± 0.0099 | 0.9776 ± 0.0007 | 0.098 | 121.5 MB |
-| 2 | 0.9532 ± 0.0047 | 0.9792 ± 0.0007 | 0.160 | 121.5 MB |
-| 4 | 0.9614 ± 0.0040 | 0.9809 ± 0.0003 | 0.212 | 121.5 MB |
+| 2 | 0.9532 ± 0.0058 | 0.9792 ± 0.0008 | 0.160 | 121.5 MB |
+| 4 | 0.9614 ± 0.0049 | 0.9809 ± 0.0003 | 0.212 | 121.5 MB |
 | 8 | 0.9662 ± 0.0069 | 0.9820 ± 0.0002 | 0.333 | 121.5 MB |
 
 Protocol checks (not assumptions):
@@ -83,6 +83,46 @@ heatmaps in part2/PART2_RESULTS.md.
 
 Read next: part2/TEAMMATE_NOTES.md (1-page summary for the team), part2/PART2_RESULTS.md
 (full report), part2/ONBOARDING_CN.md (30-minute setup), part2/scripts/verify_part2.py (25 checks).
+
+## Part 3 — one improvement (done)
+
+The improvement targets one measured failure mode, and it is reported as measured:
+it loses. Both facts are the point of the part.
+
+**Failure mode** (measured with training data only — synthetic defects injected into
+normal training images, no test image or label read): the official score separates
+strong defects (0.994), texture swaps (1.000) and thin high-contrast scratches
+(0.983) from normal images, but smooth, boundary-free colour blobs score **0.503**,
+i.e. chance. The hit rate says it plainer: of the eleven patches the top-1 % average
+covers, 0.013–0.153 land on the blob against 0.427–0.680 on a strong defect. The
+cause is in the representation, not the aggregation — the injected patch moves the
+frozen DINOv2 feature by 1−cos **0.030**, against 0.588–0.718 for the other families.
+
+**Improvement**: replace the nearest-neighbour distance with a two-layer MLP
+(384-256-1, 98,817 parameters) trained on M=20 synthetic variants of *the same*
+references, aggregated by the same top-1 % rule. Nothing else changes.
+
+| shots | official AnomalyDINO | discriminator | delta |
+|---|---|---|---|
+| 1 | 0.9461 | 0.8188 | −0.1273 |
+| 2 | 0.9532 | 0.8515 | −0.1017 |
+| 4 | 0.9614 | 0.9002 | −0.0612 |
+| 8 | 0.9662 | 0.9206 | −0.0455 |
+| pixel (8-shot) | 0.9820 | 0.8308 | −0.1512 |
+
+The discriminator learns its own task (patch AUC 0.768 on held-out synthetic
+samples) and still loses on real data, and it loses three times more on localisation
+than on detection. Two categories where it gains on image AUROC (cashew +0.65,
+pipe_fryum +0.63) are the two where it loses most on pixel AUROC (−26.4, −33.3); a
+score that ranks the image right and puts the defect in the wrong place is not a
+partial success. On the probe difficulty axis the advantage exists only where the
+baseline itself has no signal.
+
+Four further directions were run and rejected (lighting suppression, colour-cue
+fusion, a colour cue alone, colour cue under illumination shift); two numbers were
+withdrawn because they did not survive re-implementation. Full analysis in
+`report/part3_results.md`, every number traceable to a json in
+`results/part2_summary/`, pre-registrations in `report/part3_plan.md`.
 
 ## Protocol — shared by every method
 
