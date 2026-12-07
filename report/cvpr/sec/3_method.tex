@@ -1,0 +1,41 @@
+\section{Method}
+% BUDGET 3.0 columns, of which Fig. 1 (pipeline) takes about 1.
+
+\subsection{Problem setting}
+% 1 short paragraph: VisA 1cls, six categories, first 20 sorted normal training
+% images reserved for calibration and excluded from every reference selection,
+% the rest sliced deterministically per (shot, seed) so every method sees the
+% same references. Metrics: image AUROC (main), pixel AUROC, mean +- std over
+% seeds 0/1/2.
+\noindent\textit{[stub]}
+
+\begin{figure*}[t]
+  \centering
+  % \includegraphics[width=\textwidth]{fig/pipeline.pdf}
+  \fbox{\parbox[c][5.2cm][c]{0.92\textwidth}{\centering
+    \textbf{[Fig. 1 --- pipeline, to be drawn]}\\ Part 1 template difference / AE / SSM
+    $\rightarrow$ Part 2 frozen DINOv2 $+$ patch $k$-NN $\rightarrow$ Part 3
+    synthetic probes and the lightweight discriminator}}
+  \caption{Overview. The same references, preprocessing and evaluator are used
+  throughout; only the scoring stage changes between parts.}
+  \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Part 1: classical normality models}
+% BUDGET 1.0 column. Template difference (ECC-free, nearest template), a compact
+% autoencoder, and SSM (self-supervised masking). Keep conclusions, drop the
+% per-step description.
+\noindent\textit{[stub]}
+
+\subsection{Part 2: AnomalyDINO}
+% BUDGET 1.0 column. dinov2\_vits14 at 448 px, agnostic preprocessing, k=1,
+% FAISS on CPU; image score = mean of the top 1 % of patch distances.
+\noindent\textit{[stub]}
+
+\subsection{Part 3: one improvement}
+% BUDGET 1.0 column. The frozen discriminator: 2-layer MLP (384-256-1, 98,817
+% parameters) on the frozen patch features, trained on the same references plus
+% M=20 synthetic defect variants each, aggregated by the same top-1 % rule.
+% State explicitly that this is the single improvement, and that the probe
+% protocol that motivated it never used a test image.
+\noindent\textit{[stub]}

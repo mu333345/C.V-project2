@@ -1,0 +1,121 @@
+\section{Experiments}
+% BUDGET 6.5 columns: Part 1 ~2, Part 2 ~2, Part 3 ~2.5. Figures 2-5 and
+% Tables 1-4 live here; place them first and check the page count before writing.
+
+\subsection{Part 1: classical baselines}
+\noindent\textit{[stub --- two paragraphs of text]}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Part 1. Mean $\pm$ sample std over shots/seeds (template) and over
+seeds (AE, SSM).}
+\label{tab:part1}
+\begin{tabular}{lcc}
+\hline
+method & image AUROC & pixel AUROC \\
+\hline
+template difference & 0.5665 $\pm$ 0.0669 & 0.8011 $\pm$ 0.0893 \\
+autoencoder          & 0.8346 $\pm$ 0.0638 & 0.7410 $\pm$ 0.2132 \\
+SSM                  & 0.8608 $\pm$ 0.0554 & 0.7577 $\pm$ 0.2750 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/fig2_part1_cases.png}
+  \caption{Part 1 failure cases, one per category: input, ground truth,
+  difference map. Pose, layout and illumination dominate the response.}
+  \label{fig:part1cases}
+\end{figure}
+
+\subsection{Part 2: AnomalyDINO reproduction}
+\noindent\textit{[stub --- protocol check (72/72 references, 6/6 calibration,
+bit-identical recomputation) compressed to three sentences, then per-shot
+behaviour.]}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Part 2. AnomalyDINO, six-category mean $\pm$ std over seeds 0/1/2.}
+\label{tab:part2}
+\begin{tabular}{lcc}
+\hline
+shots & image AUROC & pixel AUROC \\
+\hline
+1 & 0.9461 $\pm$ 0.0099 & 0.9776 $\pm$ 0.0007 \\
+2 & 0.9532 $\pm$ 0.0058 & 0.9792 $\pm$ 0.0008 \\
+4 & 0.9614 $\pm$ 0.0049 & 0.9809 $\pm$ 0.0003 \\
+8 & 0.9662 $\pm$ 0.0069 & 0.9820 $\pm$ 0.0002 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/fig_auroc_vs_shots.png}
+  \caption{Part 2: image AUROC against the number of references.}
+  \label{fig:aurocshots}
+\end{figure}
+
+\subsection{Part 3: the failure mode, and one improvement}
+\noindent\textit{[stub --- probe protocol in three sentences; the blind spot
+(P2 0.503, hit rate 0.057 against 0.588) and the feature-shift diagnostic
+(0.030 against 0.706--0.718); then the result.]}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Part 3 on real VisA. Image AUROC is the six-category mean over seeds;
+the pixel row is 8-shot only. Both discard the improvement.}
+\label{tab:part3}
+\begin{tabular}{lccc}
+\hline
+ & official & discriminator & $\Delta$ \\
+\hline
+image, 1-shot & 0.9461 & 0.8188 & $-0.1273$ \\
+image, 2-shot & 0.9532 & 0.8515 & $-0.1017$ \\
+image, 4-shot & 0.9614 & 0.9002 & $-0.0612$ \\
+image, 8-shot & 0.9662 & 0.9206 & $-0.0455$ \\
+pixel, 8-shot & 0.9820 & 0.8308 & $-0.1512$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/part3_cases.png}
+  \caption{Part 3 on two real images. The official score puts 91\,\% and 55\,\%
+  of its top-1\,\% cells on the defect; the discriminator puts 36\,\% and 0\,\%.
+  It detects, but it does not localise.}
+  \label{fig:part3cases}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Part 3 across probe strength $\alpha$. The protocol admits settings with
+official AUROC in $[0.70,0.85]$ as comparable; both such settings are null.}
+\label{tab:alpha}
+\begin{tabular}{lccccl}
+\hline
+$\alpha$ & official & discrim. & $\Delta$ & $p$ & band \\
+\hline
+0.18 & 0.503 & 0.537 & $+0.034$ & --- & no \\
+0.30 & 0.546 & 0.607 & $+0.061$ & 0.0014 & no \\
+0.50 & 0.632 & 0.651 & $+0.018$ & 0.34 & no \\
+0.70 & 0.710 & 0.733 & $+0.023$ & 0.20 & \textbf{yes} \\
+0.90 & 0.748 & 0.750 & $+0.002$ & 0.91 & \textbf{yes} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/fig5_alpha.png}
+  \caption{Part 3 along the difficulty axis. The discriminator is ahead where the
+  baseline is at or near chance, level where the baseline becomes usable, and
+  behind on real data.}
+  \label{fig:alpha}
+\end{figure}
