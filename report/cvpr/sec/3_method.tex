@@ -3,13 +3,13 @@
 
 \begin{figure*}[t]
   \centering
-  % \includegraphics[width=\textwidth]{fig/pipeline.pdf}
-  \fbox{\parbox[c][5.0cm][c]{0.92\textwidth}{\centering
-    \textbf{[Fig. 1 --- pipeline, to be drawn]}\\ Part 1 template difference / AE / SSM
-    $\rightarrow$ Part 2 frozen DINOv2 $+$ patch $k$-NN $\rightarrow$ Part 3 synthetic
-    probes and the lightweight discriminator}}
+  \includegraphics[width=\textwidth]{fig/pipeline.pdf}
   \caption{Overview. The same splits, references, preprocessing, resolution and
-  evaluation code are used in all three parts; only the scoring stage changes.}
+  evaluation code are used in all three parts; only the scoring stage changes.
+  Part~3 keeps Part~2's frozen features and replaces the nearest-neighbour rule
+  with a small discriminator trained on synthetic defect variants of the same
+  references. The probe protocol noted at the bottom left is what identifies the
+  failure mode the discriminator targets, and it reads no test image.}
   \label{fig:pipeline}
 \end{figure*}
 
