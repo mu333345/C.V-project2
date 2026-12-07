@@ -289,7 +289,6 @@ categories is illustrative, not established.
 | Colour-cue fusion | P2 0.503 → 1.000 on the first run | **not reproducible**: an independent implementation of the same formula gives 0.47 / 0.42 |
 | Colour cue alone | P2 0.514 (six categories × three mask conventions) | no signal |
 | Colour cue under illumination shift | FPR **59.7 %** (grey-world) / 100 % (raw, Lab) | the pre-registered bar was < 10 % |
-| Intermediate-layer fusion | candle +1.9, cashew −3.5, two-category mean +0.34 (not significant) | the sign flips between categories; no evidence it generalises |
 | Direct lighting suppression | 18 (mode × p × β) configurations, best 0.9608 vs baseline 0.9623 | ground-truth patches are flagged by the lighting prior 1.6–5.6× more often than random. Full record in `part3_A_lighting_negative.md` |
 
 > **We saw 1.000, then recomputed the same formula with an independent implementation. It did not

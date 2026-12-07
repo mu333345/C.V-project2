@@ -19,7 +19,8 @@ posed as a controlled experiment rather than as an architectural choice.
 \paragraph{Embedding and memory banks.}
 PaDiM~\cite{defard2021padim} models each patch position with a multivariate
 Gaussian; PatchCore~\cite{roth2022patchcore} stores a coreset of nominal patches and
-scores by nearest neighbour. Both are training-free in the sense this report uses,
+scores by nearest neighbour. Both are training-free in the sense this report uses, and SubspaceAD~\cite{lendering2026subspacead} removes the memory bank altogether by
+fitting a PCA subspace to frozen DINOv2 features;
 and both make the same assumption as our Part~2 baseline: that a defect is far from
 everything normal. Part~3 tests where that assumption breaks.
 
