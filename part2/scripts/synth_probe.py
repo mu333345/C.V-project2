@@ -264,8 +264,8 @@ def main():
     ap.add_argument("mode", choices=["build", "analyze"])
     ap.add_argument("--data-root", type=Path,
                     default=Path(os.path.expanduser("~/aiaa3201/data/VisA_pytorch/1cls")))
-    ap.add_argument("--out", type=Path, default=Path("/data/disk1/scratch/ztan932/probe"))
-    ap.add_argument("--shadow", type=Path, default=Path("/data/disk1/scratch/ztan932/probe"))
+    ap.add_argument("--out", type=Path, default=Path("probe"))
+    ap.add_argument("--shadow", type=Path, default=Path("probe"))
     ap.add_argument("--maps-root", type=Path)
     ap.add_argument("--categories", default=",".join(CATS))
     ap.add_argument("--seed", type=int, default=0)

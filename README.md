@@ -170,6 +170,15 @@ conda create -p ~/aiaa3201/envs/p2 python=3.11 -y --override-channels -c conda-f
 `torch>=2.7` ships CUDA 13 wheels that need driver ≥ 580; on the course server
 (driver 570) pin `torch==2.6.0`.
 
+**Model weights.** DINOv2 ViT-S/14 is fetched automatically by the AnomalyDINO
+loader (`HF_ENDPOINT=https://hf-mirror.com` if huggingface.co is unreachable; on a
+network that blocks the PyTorch hub, `part2/scripts/convert_dinov2_weights.py`
+converts the HuggingFace safetensors into the official hub state dict). **No trained
+weights are distributed with this repository**: the autoencoder and SSM checkpoints
+used in Part 1 are produced by the training commands under *Reproducing Part 1*, and
+Part 2 and Part 3 are training-free apart from the 98,817-parameter discriminator,
+which is trained in under a second by the command below.
+
 ## Data preparation
 
 The course data is read-only and lives on the GPU server. Only symlinks are
@@ -207,14 +216,23 @@ Ablations (one flag change each):
 --score topk --topk 0.1 # percentile mean instead of the max
 ```
 
-Optional extension (needs PyTorch):
+Optional extension, and the two trained models of Part 1 (need PyTorch):
 
 ```bash
-$PY -m src.baseline_ae.run --mode train --epochs 60 --device cuda \
-    --weights ~/aiaa3201/weights/ae60
-$PY -m src.baseline_ae.run --mode eval --device cuda \
-    --weights ~/aiaa3201/weights/ae60 --score topk --topk 1.0 --tag ae60_top1
+# autoencoder, trained on the full normal set of each category
+$PY -m src.baseline_ae.run --mode train --epochs 60 --device cuda --weights ./weights/ae60
+$PY -m src.baseline_ae.run --mode eval  --device cuda \
+    --weights ./weights/ae60 --score topk --topk 1.0 --tag ae60_top1
+
+# SSM (self-supervised masking): train, then infer
+$PY -m src.ssm.train --data-root ~/aiaa3201/data/VisA_pytorch/1cls --splits ./splits \
+    --out ./weights/ssm --epochs 100
+$PY -m src.ssm.infer --data-root ~/aiaa3201/data/VisA_pytorch/1cls --splits ./splits \
+    --weights ./weights/ssm --out ./results/ssm --tag ssm --categories candle capsules cashew chewinggum fryum pipe_fryum
 ```
+
+Both write their checkpoints under `./weights/`; nothing is committed, so a fresh
+clone trains them (≈30 min each on one GPU) before it can reproduce the Part 1 rows.
 
 Report assets (tables, curves, failure panels): `$PY scripts/export_assets.py`.
 
@@ -241,25 +259,29 @@ into normal training images and reads no test image.
 
 ```bash
 cd part2
+VISA=~/aiaa3201/data/VisA_pytorch/1cls      # prepared in the section above
 
 # main result: 4 shots x 3 seeds x 6 categories (GPU, ~1.5 h)
-python scripts/synth_head.py --shots 1 2 4 8 --seeds 0 1 2
+python scripts/synth_head.py --data-root $VISA --shots 1 2 4 8 --seeds 0 1 2
 
-# pixel AUROC of the discriminator (saves per-patch maps, then scores them
-# with the same evaluator Part 2 uses)
-python scripts/head_maps.py maps
-python scripts/head_maps.py pixel
+# pixel AUROC of the discriminator: save its per-patch maps, then score them
+# with the same evaluator Part 2 uses
+python scripts/head_maps.py --data-root $VISA maps
+python scripts/head_maps.py --data-root $VISA pixel
 
-# the probe protocol: build the shadow dataset, score it with the unmodified
-# Part 2 method, then analyse per family
-python scripts/synth_probe.py build
-#   run launch.py on the shadow root with --tag probe, then:
-python scripts/synth_probe.py analyze
+# probe protocol: build the shadow dataset in a scratch directory, score it
+# with the unmodified Part 2 method, then analyse per family
+python scripts/synth_probe.py --data-root $VISA build --out probe_shadow
+python -u part2/launch.py --shot 8 --seed 0 --memfile /tmp/m.json --     --dataset VisA --data_root probe_shadow/1cls --model_name dinov2_vits14     --resolution 448 --preprocess agnostic --shots 8 --num_seeds 1 --just_seed 0     --faiss_on_cpu --no-eval_segm --eval_clf --no-save_examples --tag probe
+python scripts/synth_probe.py --data-root $VISA analyze     --maps-root results_VisA/dinov2_vits14_448/8-shot_preprocess=agnostic_probe/anomaly_maps     --shadow probe_shadow
 
 # paired bootstrap for the per-category deltas, and the qualitative figure
 python scripts/paired_bootstrap_head.py
-python scripts/make_part3_cases.py
+python scripts/make_part3_cases.py --data-root $VISA --out ../report/assets/part3_cases.png
 ```
+
+All three scripts take `--data-root`; none of them assumes the paths of the machine
+this was developed on.
 
 The probes, the discriminator, the amplitude control and the alpha sweep are each
 pre-registered in `report/part3_plan.md`; every number in

@@ -9,6 +9,7 @@ that the image/pixel rank reversal (§5) is about.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "third_party" / "AnomalyDINO" / "src"))
 from utils import dists2map  # noqa: E402
 
-DATA = Path("/data/disk1/home/ztan932/aiaa3201/data/VisA_pytorch/1cls")
+DATA = Path(os.path.expanduser("~/aiaa3201/data/VisA_pytorch/1cls"))  # overridden by --data-root
 OFF = Path("results_VisA/dinov2_vits14_448/8-shot_preprocess=agnostic/anomaly_maps/seed=0")
 HEAD = Path("results_VisA/head_maps/seed=0")
 OUT = Path("../report/assets/part3_cases.png")
@@ -86,6 +87,13 @@ def pick_cashew(rows):
 
 
 def main():
+    global DATA, OUT
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-root", type=Path, default=DATA)
+    ap.add_argument("--out", type=Path, default=OUT)
+    args = ap.parse_args()
+    DATA, OUT = args.data_root, args.out
     picks = [("candle", collect("candle")), ("cashew", collect("cashew"))]
     picks[0] = (picks[0][0], pick_candle(picks[0][1]))
     picks[1] = (picks[1][0], pick_cashew(picks[1][1]))

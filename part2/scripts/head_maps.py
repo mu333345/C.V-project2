@@ -14,6 +14,7 @@ Two modes:
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 import zlib
@@ -29,7 +30,7 @@ from synth_head import train_head  # noqa: E402
 from synth_probe import load_dino  # noqa: E402
 from scipy.ndimage import binary_dilation  # noqa: E402
 
-DATA = Path("/data/disk1/home/ztan932/aiaa3201/data/VisA_pytorch/1cls")
+DATA = Path(os.path.expanduser("~/aiaa3201/data/VisA_pytorch/1cls"))  # overridden by --data-root
 OUT = Path("results_VisA/head_maps")
 CATS = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
 N_CALIB, SHOT, SEED = 20, 8, 0
@@ -110,10 +111,13 @@ def pixel_auroc(cats):
 
 
 def main():
+    global DATA
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["maps", "pixel"])
+    ap.add_argument("--data-root", type=Path, default=DATA)
     ap.add_argument("--categories", default=",".join(CATS))
     args = ap.parse_args()
+    DATA = args.data_root
     cats = [c for c in args.categories.split(",") if c]
     build_and_save(cats) if args.mode == "maps" else pixel_auroc(cats)
 
