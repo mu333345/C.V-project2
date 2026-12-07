@@ -101,9 +101,16 @@ references (identical to the official run: ref_pool[seed·n : (seed+1)·n])
 Training: Adam, lr 1e-3, weight decay 1e-4, **200 full-batch steps**, class-balanced BCE.
 References, preprocessing, resolution, aggregation and evaluation code are **unchanged**.
 
-**Efficiency**: 98,817 parameters · **0.39 s** to train one head · **0.65 ms** per image at scoring
-time · **148 MB** peak GPU. Both methods need the DINOv2 feature extraction (~333 ms/image, which
-dominates); they differ only in the scoring step — faiss nearest-neighbour versus an MLP forward pass.
+**Efficiency** (all figures for the discriminator): 98,817 parameters · **0.39 s** to train one
+head · **0.65 ms** per image at scoring time · **148 MB** peak GPU, measured on an **RTX A6000**.
+
+> **These are not comparable with the Part 2 efficiency numbers.** Part 2's 333 ms/image and
+> 121.5 MB were measured on an **RTX 4060 Laptop GPU**; the assignment asks for timings *on the same
+> device*, and this round did not re-measure the official method on the A6000. The two figures are
+> therefore quoted separately and must not be subtracted or presented side by side as a speed-up.
+> What can be said without cross-device arithmetic: both methods share the DINOv2 feature
+> extraction, and they differ only in the scoring step (faiss nearest-neighbour versus a 98,817
+> parameter MLP).
 
 ---
 
@@ -119,7 +126,20 @@ ddof = 1).
 | 4 | 0.9614 ± 0.0049 | 0.9002 ± 0.0084 | **−0.0612** |
 | 8 | 0.9662 ± 0.0069 | 0.9206 ± 0.0061 | **−0.0455** |
 
-**Per category (8-shot)**
+**Per category, all shot counts** (mean over seeds 0/1/2; the official column is the six-category
+mean of `summary.json` at the top of the table above):
+
+| category | 1-shot | 2-shot | 4-shot | 8-shot |
+|---|---|---|---|---|
+| candle | 0.8445 | 0.8431 | 0.7952 | 0.8186 |
+| capsules | 0.8557 | 0.8756 | 0.9247 | 0.8966 |
+| cashew | 0.7041 | 0.7503 | 0.8931 | 0.9525 |
+| chewinggum | 0.7033 | 0.8331 | 0.8901 | 0.9331 |
+| fryum | 0.8941 | 0.9353 | 0.9387 | 0.9518 |
+| pipe_fryum | 0.9109 | 0.8716 | 0.9595 | 0.9713 |
+| **unweighted mean** | **0.8188** | **0.8515** | **0.9002** | **0.9206** |
+
+**Per category (8-shot), against the official method**
 
 | category | official | discriminator | Δ |
 |---|---|---|---|
@@ -141,6 +161,11 @@ ddof = 1).
 > The official values here are recomputed from the stored maps so that both sides live on the same
 > 32×35 grid; they differ from the table above by at most 0.003, which uses the upsampled map from
 > `summary.json`. A paired test requires the shared grid.
+
+> **Evaluator.** The discriminator's AUROCs are computed with `sklearn.metrics.roc_auc_score`, while
+> Part 2 reports through `src/common/eval.py`. That module's `image_auroc` is a thin wrapper around
+> the same `roc_auc_score` call, so the two are the same function on the same inputs — the numbers
+> are comparable without a conversion step.
 
 ---
 
