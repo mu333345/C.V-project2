@@ -339,3 +339,9 @@ implementation of the same formula gave 0.47 and 0.42, and the cue on its own
 scored 0.514 on the blind spot it was meant to fix. We withdraw the number rather
 than search for an explanation that would rescue it; the same policy applies to the
 rest of this section.
+
+\paragraph{Test-time refinements.}
+Neither method uses test-time augmentation, per-image score rescaling, or any
+other test-time refinement: the only inference-time change in Part~3 is the
+replacement of the distance with a classifier output, and every score is computed
+from a single forward pass of the frozen backbone.
