@@ -172,7 +172,7 @@ def main():
                     tok, mask = feats(model, rgb)
                     fam = "normal" if split == "good" else "_".join(name.split("_")[:2])
                     probe_items.append({"tok": tok, "mask": mask.ravel(), "grid": mask.shape,
-                                        "y": lab, "fam": fam})
+                                        "y": lab, "fam": fam, "name": name})
             print(f"  {cat}: {len(probe_items)} probe images", flush=True)
 
         for shot in args.shots:
@@ -220,7 +220,7 @@ def main():
                         scores.append(topk_mean(m.reshape(r["grid"])))
                 if n_scored:
                     eff["infer_ms"].append(1000.0 * (time.time() - t_inf) / n_scored)
-                if args.dump_scores:
+                if args.dump_scores and not args.probe_only:
                     dumped[f"{cat}|{shot}|{seed}"] = {
                         "names": [r["name"] for r in test], "labels": y_test.tolist(),
                         "scores": [float(v) for v in scores]}
@@ -239,6 +239,11 @@ def main():
                         ss = np.concatenate([ps[fam == f], pnorm])
                         pf[f] = float(_auc(yy, ss))
                     results[f"{cat}|{shot}|{seed}|probe"] = pf
+                    if args.dump_scores:
+                        dumped[f"probe|{cat}|{shot}|{seed}"] = {
+                            "names": [r["name"] for r in probe_items],
+                            "fam": [r["fam"] for r in probe_items],
+                            "scores": [float(v) for v in ps]}
                     print("    probe: " + "  ".join(f"{k}={v:.3f}" for k, v in pf.items()))
                 if not args.probe_only:
                     print(f"  {cat} shot={shot} seed={seed}: AUROC {auc:.4f} "

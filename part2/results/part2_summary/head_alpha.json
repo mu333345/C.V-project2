@@ -1,0 +1,48 @@
+{
+  "results": {
+    "candle|8|0|probe": {
+      "P2_alpha030": 0.7850666666666667,
+      "P2_alpha050": 0.9113333333333333,
+      "P2_alpha070": 0.9414666666666667
+    },
+    "capsules|8|0|probe": {
+      "P2_alpha030": 0.4848,
+      "P2_alpha050": 0.4886666666666667,
+      "P2_alpha070": 0.4846666666666667
+    },
+    "cashew|8|0|probe": {
+      "P2_alpha030": 0.53,
+      "P2_alpha050": 0.5653333333333332,
+      "P2_alpha070": 0.6658666666666666
+    },
+    "chewinggum|8|0|probe": {
+      "P2_alpha030": 0.6858666666666667,
+      "P2_alpha050": 0.6894666666666667,
+      "P2_alpha070": 0.8854666666666667
+    },
+    "fryum|8|0|probe": {
+      "P2_alpha030": 0.47359999999999997,
+      "P2_alpha050": 0.49679999999999996,
+      "P2_alpha070": 0.5448
+    },
+    "pipe_fryum|8|0|probe": {
+      "P2_alpha030": 0.6826666666666666,
+      "P2_alpha050": 0.7514666666666667,
+      "P2_alpha070": 0.8760000000000001
+    }
+  },
+  "macro_by_shot": {},
+  "m_per_ref": 20,
+  "efficiency": {
+    "params": 98817,
+    "train_s_mean": 0.3738012711207072,
+    "infer_ms_per_image": null,
+    "peak_gpu_mb": 145.33154296875
+  },
+  "families": [
+    "blob",
+    "blob",
+    "texture",
+    "scratch"
+  ]
+}
