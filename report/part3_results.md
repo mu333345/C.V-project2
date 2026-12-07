@@ -1,113 +1,126 @@
-# Part 3 —— 合成缺陷训练的轻量判别头（Direction C）
+# Part 3 — A Lightweight Discriminator Trained on Synthetic Defects (Direction C)
 
-> 本文是 Part 3 的正式结果。过程记录（预注册、被否证路线的完整数据）在 `part3_plan.md`。
-> 每个数字都对应 `part2/results/part2_summary/` 下的一个文件。
-
----
-
-## 1. 一句话
-
-> 我们用一个完全基于训练侧的探针体系定位了一个可量化的失败模式；
-> 针对它训练的轻量判别头在**分布内**（合成探针）显著优于最近邻基线，
-> 但在**真实 VisA** 上 8-shot 反而低 **4.55 个点**。
+> Formal results. The working record (pre-registrations, full data on the refuted routes)
+> is in `part3_plan.md`. Every number below points at a file in
+> `part2/results/part2_summary/`.
 
 ---
 
-## 2. 失败模式
+## 1. In one sentence
 
-### 2.1 协议：合成探针（不接触测试集）
+> A probe protocol confined entirely to the training side identifies one concrete, measurable
+> failure mode. The lightweight discriminator built for it beats the nearest-neighbour baseline
+> **in-distribution** (on synthetic probes) but is **4.55 points worse at 8-shot on real VisA**.
 
-把缺陷注入到 `train/good` 中**索引 ≥200** 的正常图（远离所有参考切片），注入位置限制在
-流水线自身 PCA 前景掩码内（背景 patch 的距离被官方代码强制置零，注入在那里无法被检出）。
-四个族，每族 50 张/类，对照组为 150 张未注入的正常图。**未使用任何 `test/` 图像或测试标签。**
+---
 
-### 2.2 官方 AnomalyDINO 在探针上的表现（8-shot，六类宏平均）
+## 2. The failure mode
 
-| 探针族 | image AUROC | top-1% 命中率 |
+### 2.1 Protocol: synthetic probes, no test data
+
+Defects are injected into normal training images at **sorted index ≥ 200**, away from every
+reference slice the official runs use. The injection point is restricted to the foreground given by
+the pipeline's own PCA mask — the official code forces the distance of background patches to zero,
+so a defect placed there could never be detected. Four families, 50 images per category each;
+150 untouched normal images serve as the negative class. **No `test/` image and no test label is
+used to form or select anything.**
+
+### 2.2 The official AnomalyDINO on the probes (8-shot, six-category macro average)
+
+| probe family | image AUROC | top-1% hit rate |
 |---|---|---|
-| P1 细划痕（线宽 0.15–0.3 patch，强对比） | 0.983 | 0.246 |
-| **P2 弱色斑（σ 0.8–1.4 patch，α=0.18）** | **0.503** | **0.057** |
-| P3 纹理置换（同类另一正常图的方块） | 1.000 | 0.453 |
-| P4 强缺陷（实心方块，0.6× 亮度） | 0.994 | 0.588 |
+| P1 thin scratch (0.15–0.3 patch wide, high contrast) | 0.983 | 0.246 |
+| **P2 soft colour blob (σ 0.8–1.4 patch, α=0.18)** | **0.503** | **0.057** |
+| P3 texture swap (patch from another normal image) | 1.000 | 0.453 |
+| P4 strong defect (solid square, 0.6× brightness) | 0.994 | 0.588 |
 
 `synth_probe.json`
 
-**失败模式**：对低幅度、无锐利边界的局部外观变化，官方分数**没有信号**（0.503 ≈ 随机）。
-命中率把它说得更直白：聚合只取 11 个 patch，P2 上只有 **0.013–0.153** 落在缺陷处，
-P4 是 **0.427–0.680**。
+**The failure mode**: for a low-amplitude, boundary-free change in local appearance the official
+score carries no signal (0.503, i.e. chance). The hit rate says it more plainly: the aggregation
+averages 11 patches, and on P2 only **0.013–0.153** of them land on the defect, against
+**0.427–0.680** on P4.
 
-### 2.3 该现象在真实数据中占多少（分析，不参与设计）
+### 2.3 How much of this exists in real data (analysis only, not used for design)
 
-用测试 GT 统计 516 张有掩码的异常图（`defect_prevalence.json`）：
-面积 ≤3 格占 34%，局部对比度 <1.5 占 40%，**两者兼有仅 6%**，且集中于 cashew（26%）与
-chewinggum（7%）。**盲区真实存在，但只覆盖少数样本**，不能声称它是误差的主要来源。
-
----
-
-## 3. 机制：为什么它看不见
-
-### 3.1 特征位移
-
-在注入格上比较干净图与注入图的 DINOv2 patch 特征（1−cosine，`probe_feature_shift.json`）：
-
-| 族 | 特征位移 | 官方 AUROC |
-|---|---|---|
-| P2 弱色斑 | **0.030** | 0.503 |
-| P4 强缺陷 | 0.588 | 0.994 |
-| P1 细划痕 | 0.706 | 0.983 |
-| P3 纹理置换 | 0.718 | 1.000 |
-
-检出能力与特征位移几乎一一对应。capsules 上 P2 的位移是 **0.001**。
-
-### 3.2 竞争解释：幅度还是颜色通道？
-
-P2 同时是唯一低幅度的族，因此"看不见颜色"与"扰动太小"未分离。加一族 **P2b**：
-几何、色相、布点完全相同，只把 α 从 0.18 提到 0.90（`probe_amp_control.json`）：
-
-| 指标 | 结果 | 预注册判读 |
-|---|---|---|
-| P2b AUROC | 0.748 | 既不满足"纯幅度"（≥0.90），也不满足"纯颜色"（≤0.65） |
-| P2b 特征位移 | 0.198 | → **MIXED** |
-
-**因此撤回"表征层看不见颜色"的说法**，改为：
-> 平滑的、无锐利边界的局部外观变化难以进入 DINOv2 表征；可见性由**幅度**与**变化的性质**
-> 共同决定。capsules 是例外——即使 α=0.9 仍为 0.489/0.015，对该物体颜色通道确实占主导。
+Across the 516 anomalous test images that carry a mask (`defect_prevalence.json`):
+34 % cover ≤ 3 grid cells, 40 % have an inside/outside detail ratio below 1.5, and **only 6 % are
+both**, concentrated in cashew (26 %) and chewinggum (7 %). The blind spot is real, but it covers a
+minority of samples — it must not be presented as the dominant source of error.
 
 ---
 
-## 4. 方法：判别头（唯一的改进）
+## 3. Why the score cannot see it
+
+### 3.1 Feature shift
+
+Cosine distance between the patch feature of the clean source and of the injected image, measured
+on the injected cells (`probe_feature_shift.json`):
+
+| family | feature shift (1 − cos) | official AUROC |
+|---|---|---|
+| P2 soft blob | **0.030** | 0.503 |
+| P4 strong defect | 0.588 | 0.994 |
+| P1 thin scratch | 0.706 | 0.983 |
+| P3 texture swap | 0.718 | 1.000 |
+
+Detectability tracks the shift almost one-to-one. On capsules the P2 shift is **0.001**.
+
+### 3.2 Competing explanation: amplitude or colour?
+
+P2 is also the only low-amplitude family, so "the features ignore colour" and "the perturbation is
+simply small" were not separated. We added **P2b**: identical geometry, hue, placement and source
+images, with α raised from 0.18 to 0.90 (`probe_amp_control.json`):
+
+| quantity | result | pre-registered reading |
+|---|---|---|
+| P2b AUROC | 0.748 | neither "pure amplitude" (≥0.90) nor "pure colour" (≤0.65) |
+| P2b feature shift | 0.198 | → **MIXED** |
+
+**The "the representation is blind to colour" claim is therefore withdrawn** and replaced by:
+
+> Smooth, boundary-free changes in local appearance enter the DINOv2 representation only weakly;
+> visibility is governed jointly by **amplitude** and by **the nature of the change**. Capsules is
+> the exception — at α=0.9 it still reads 0.489 / 0.015, so for that object the colour channel
+> does dominate.
+
+---
+
+## 4. Method: the discriminator (the single improvement)
 
 ```
-参考图（与官方完全相同：ref_pool[seed·n:(seed+1)·n]）
-   └─ 每张合成 M=20 个变体（blob / blob / texture / scratch）
-        ├─ 正样本：注入 mask 经 3×3 膨胀后的前景格
-        └─ 负样本：参考图的前景格
-              └─> 2 层 MLP 384 → 256 → 1，GELU，dropout 0.1（98,817 参数）
-                    └─> 测试图逐 patch logit → 异常图 → top-1% 均值（与官方相同）
+references (identical to the official run: ref_pool[seed·n : (seed+1)·n])
+   └─ M = 20 synthetic variants per reference (blob / blob / texture / scratch)
+        ├─ positives: foreground cells inside the 3x3-dilated injection mask
+        └─ negatives: foreground cells of the reference images
+              └─> 2-layer MLP 384 → 256 → 1, GELU, dropout 0.1 (98,817 parameters)
+                    └─> per-patch logit → anomaly map → mean of the top 1 % (as official)
 ```
 
-训练：Adam，lr 1e-3，weight decay 1e-4，**200 步全批量**，类别平衡 BCE。
-参考图、预处理、分辨率、聚合方式、评测代码**全部与官方相同**。
+Training: Adam, lr 1e-3, weight decay 1e-4, **200 full-batch steps**, class-balanced BCE.
+References, preprocessing, resolution, aggregation and evaluation code are **unchanged**.
 
-**效率**：98,817 参数 · 训练一个头 **0.39 s** · 打分阶段 **0.65 ms/图** · 峰值显存 **148 MB**。
-两者都需要 DINOv2 特征提取（约 333 ms/图，占主导），差别只在打分阶段（faiss 最近邻 vs MLP 前向）。
+**Efficiency**: 98,817 parameters · **0.39 s** to train one head · **0.65 ms** per image at scoring
+time · **148 MB** peak GPU. Both methods need the DINOv2 feature extraction (~333 ms/image, which
+dominates); they differ only in the scoring step — faiss nearest-neighbour versus an MLP forward pass.
 
 ---
 
-## 5. 主结果（真实 VisA，4 shots × 3 seeds × 6 类）
+## 5. Main results (real VisA, 4 shots × 3 seeds × 6 categories)
 
-`synth_head_final.json`；官方取自 `summary.json`（六类均值，样本标准差 ddof=1）。
+`synth_head_final.json`; official numbers from `summary.json` (six-category mean, sample std,
+ddof = 1).
 
-| shots | 官方 AnomalyDINO | **判别头** | Δ |
+| shots | official AnomalyDINO | **discriminator** | Δ |
 |---|---|---|---|
 | 1 | 0.9461 ± 0.0099 | 0.8188 ± 0.0214 | **−0.1273** |
 | 2 | 0.9532 ± 0.0058 | 0.8515 ± 0.0163 | **−0.1017** |
 | 4 | 0.9614 ± 0.0049 | 0.9002 ± 0.0084 | **−0.0612** |
 | 8 | 0.9662 ± 0.0069 | 0.9206 ± 0.0061 | **−0.0455** |
 
-**逐类（8-shot）**
+**Per category (8-shot)**
 
-| 类别 | 官方 | 判别头 | Δ |
+| category | official | discriminator | Δ |
 |---|---|---|---|
 | candle | 0.9346 | 0.8186 | −0.1160 |
 | capsules | 0.9813 | 0.8966 | −0.0847 |
@@ -116,24 +129,28 @@ P2 同时是唯一低幅度的族，因此"看不见颜色"与"扰动太小"未�
 | fryum | 0.9813 | 0.9518 | −0.0295 |
 | pipe_fryum | 0.9650 | 0.9713 | +0.0063 |
 
-**两个正增益不成立**（图级配对 bootstrap，B=10000，`paired_bootstrap_head.json`）：
+**The two positive deltas do not survive a test.** Paired image-level bootstrap (B = 10 000,
+`paired_bootstrap_head.json`):
 
-| 类别 | Δ | 95% CI | p |
+| category | Δ | 95 % CI | p |
 |---|---|---|---|
 | cashew | +0.0056 | [−0.0183, +0.0292] | 0.65 |
 | pipe_fryum | +0.0091 | [−0.0123, +0.0316] | 0.41 |
 
-> 本表官方值由 maps 重算（同一 32×35 网格），与主表差 ≤0.003；配对检验必须在同一网格上做。
+> The official values here are recomputed from the stored maps so that both sides live on the same
+> 32×35 grid; they differ from the table above by at most 0.003, which uses the upsampled map from
+> `summary.json`. A paired test requires the shared grid.
 
 ---
 
-## 6. 为什么落后
+## 6. Why it falls short
 
-### 6.1 不是"没学会"
+### 6.1 Not because it failed to learn
 
-留出的合成样本（底图 `train/good[400:450]`，精确 mask 作 patch 级 GT，`head_patch_eval.json`）：
+Held-out synthetic samples (sources from `train/good[400:450]`, exact mask as patch-level ground
+truth, `head_patch_eval.json`):
 
-| 类别 | patch AUC |
+| category | patch AUC |
 |---|---|
 | candle | 0.813 |
 | capsules | 0.717 |
@@ -141,81 +158,92 @@ P2 同时是唯一低幅度的族，因此"看不见颜色"与"扰动太小"未�
 | chewinggum | 0.729 |
 | fryum | 0.751 |
 | pipe_fryum | 0.841 |
-| **宏平均** | **0.768** |
+| **macro** | **0.768** |
 
-**判别头学会了它的合成任务** → 打不过 1-NN 不能归因于训练失败。
-（准确率不可引用：负样本占 99%，"全判干净"的平凡基线为 0.989。）
+**The discriminator learned its synthetic task**, so losing to nearest-neighbour cannot be blamed on
+training failure. (Accuracy is unusable here: 99 % of cells are clean and the all-clean baseline
+scores 0.989.)
 
-### 6.2 两个真实原因
+### 6.2 Two real reasons
 
-**标签噪声**：正样本取 3×3 膨胀后的格子，一个 1–4 格的斑变成 9–20 格。
-实测正样本精度（`head_label_noise.json`）**0.31**（blob 0.34 / texture 0.34 / scratch 0.20）——
-约**三分之二的正样本是干净 patch**。
+**Label noise.** Positives are taken from a 3×3 dilation of the injection mask; a 1–4 cell blob
+becomes 9–20 cells. Measured precision of those positives (`head_label_noise.json`) is **0.31**
+(blob 0.34, texture 0.34, scratch 0.20) — roughly **two thirds of the "defect" patches are clean**.
 
-**边界过宽**：由"准确率 + 平凡基线"反推（FP = N(1−acc) − FN ≤ N(1−acc)），
-头把**至多 13–24%** 的干净 patch 判为异常（六类，candle 13.4% → cashew/fryum 23.7%）。
-这解释了它在真实数据上的退化：宽边界在"1-NN 已饱和"的类别上纯属噪声。
+**An over-wide boundary.** Derived from accuracy against the 98.9 % all-clean baseline
+(FP = N(1−acc) − FN ≤ N(1−acc)), the head labels **at most 13–24 %** of clean cells anomalous across
+the six categories (13.4 % candle to 23.7 % cashew/fryum). That is why it degrades on real data:
+on categories where nearest-neighbour is already saturated, a wide boundary is pure noise.
 
-> 这个数是**上界**：它假设正样本全部判对，实际若漏判则 FP 更低。我们未直接统计混淆矩阵。
+> The 13–24 % figure is an **upper bound** — it assumes every positive was classified correctly. The
+> confusion matrix was not tabulated directly.
 
-### 6.5 已被否证的方向（全部预注册过、跑过、被数据否掉）
+### 6.5 Directions refuted (each pre-registered, run, and rejected by the data)
 
-| 方向 | 实测 | 否证原因 |
+| direction | measured | why rejected |
 |---|---|---|
-| 空间支撑打分† | +0.38 @8-shot（p=0.13）；candle +2.4（p<0.001） | 假设由测试 GT 导出 → 设计污染；归档，不作为结果 |
-| 颜色线索融合 | 首轮 P2 0.503 → 1.000 | **不可复现**：独立实现同一公式得 0.47 / 0.42 |
-| 颜色线索单独 | P2 0.514（六类 × 三种掩码） | 没有信号 |
-| 光照偏移下的颜色线索 | FPR **59.7%**（grey-world）/ 100%（raw、Lab） | 预注册门槛是 <10% |
-| 直接光照抑制 | 18 组 (mode × p × β)，最好 0.9608 vs 基线 0.9623 | GT patch 被光照先验标记的概率是随机水平的 1.6–5.6 倍 |
+| Spatial support scoring† | +0.38 at 8-shot (p = 0.13); candle +2.4 (p < 0.001) | the hypothesis was derived from test ground truth → the design is contaminated; archived, not reported as a result |
+| Colour-cue fusion | P2 0.503 → 1.000 on the first run | **not reproducible**: an independent implementation of the same formula gives 0.47 / 0.42 |
+| Colour cue alone | P2 0.514 (six categories × three mask conventions) | no signal |
+| Colour cue under illumination shift | FPR **59.7 %** (grey-world) / 100 % (raw, Lab) | the pre-registered bar was < 10 % |
+| Direct lighting suppression | 18 (mode × p × β) configurations, best 0.9608 vs baseline 0.9623 | ground-truth patches are flagged by the lighting prior 1.6–5.6× more often than random |
 
-> **我们在看到 1.000 之后，用一份独立实现重算了同一个公式。它复现不出来。
-> 因此我们撤回，而不是寻找让它复现的解释。**
+> **We saw 1.000, then recomputed the same formula with an independent implementation. It did not
+> reproduce. We withdrew the number rather than searching for an explanation that would rescue it.**
 
 ---
 
-## 7. 分布内 vs 分布外
+## 7. In-distribution versus out-of-distribution
 
-### 7.1 把 alpha 作为难度轴
+### 7.1 Alpha as a difficulty axis
 
-同一几何、同色相的高斯斑，α ∈ {0.18, 0.30, 0.50, 0.70, 0.90}，官方与判别头各跑一遍。
-`alpha_scan.json` / `head_alpha.json` / `alpha_paired_bootstrap.json`。
+Same geometry and hue, α ∈ {0.18, 0.30, 0.50, 0.70, 0.90}, both methods run on every setting.
+`alpha_scan.json` / `head_alpha.json` / `alpha_paired_bootstrap.json`.
 
-| α | 官方 1-NN | 判别头 | Δ | p | 预注册的可比较区间（官方 ∈ [0.70,0.85]） |
+| α | official 1-NN | discriminator | Δ | p | inside the pre-registered comparable band (official ∈ [0.70, 0.85])? |
 |---|---|---|---|---|---|
-| 0.18 | 0.503 | 0.537 | +0.034 | — | ❌ |
-| 0.30 | 0.546 | 0.607 | +0.061 | **0.0014** | ❌ |
-| 0.50 | 0.632 | 0.650 | +0.018 | 0.34 | ❌ |
-| **0.70** | **0.710** | **0.733** | **+0.023** | **0.20** | ✅ **唯一** |
-| 0.90 | 0.748 | — | — | — | ❌ |
+| 0.18 | 0.503 | 0.537 | +0.034 | — | no |
+| 0.30 | 0.546 | 0.607 | +0.061 | **0.0014** | no |
+| 0.50 | 0.632 | 0.650 | +0.018 | 0.34 | no |
+| **0.70** | **0.710** | **0.733** | **+0.023** | **0.20** | **yes — the only one** |
+| 0.90 | 0.748 | — | — | — | no |
 
-**按预注册顺序报告**：
+**Reported in the order the pre-registration demands:**
 
-1. **主结果：在唯一被预注册认可的操作点（α=0.70）上，判别头 +2.3 点，不显著（p=0.20）。**
-   探针在这里有分辨力，比较确实做了，没有测出差异。
-2. α=0.30 上 +6.1 点、p=0.0014——但该档官方仅 0.546，**不在可比较区间内**，两者都接近随机，
-   只是**边缘观察**，不是主结果。
+1. **Main result: at the only operational point the protocol admits (α = 0.70), the discriminator
+   gains 2.3 points and is not significant (p = 0.20).** The probe has discriminating power here,
+   the comparison was carried out, and no difference was detected.
+2. At α = 0.30 the gain is +6.1 points with p = 0.0014 — but the official score is only 0.546 there,
+   **outside the comparable band**, with both methods near chance. It is a **marginal observation**,
+   not the main result.
 
-### 7.2 收束：2×2
+### 7.2 Closing 2×2
 
-|  | 基线**有**信号 | 基线**没有**信号 |
+|  | baseline **has** signal | baseline has **no** signal |
 |---|---|---|
-| **分布内**（合成探针） | α=0.70：+2.3，**不显著**；α=0.90：未测 | α=0.30：+6.1，**显著**；α=0.18：持平 |
-| **分布外**（真实 VisA） | **−4.55 点**（8-shot） | **未测量** |
+| **in-distribution** (synthetic probes) | α = 0.70: +2.3, **n.s.**; α = 0.90: not measured | α = 0.30: +6.1, **significant**; α = 0.18: tie |
+| **out-of-distribution** (real VisA) | **−4.55 points** (8-shot) | **not measured** |
 
-> **判别头的优势只存在于"基线没有信号"的区间；基线一旦可用，优势消失；
-> 到了真实数据上，反而变成劣势。**
+> **The discriminator's advantage exists only where the baseline has no signal; once the baseline
+> becomes usable the advantage disappears; on real data it turns into a disadvantage.**
 
-这正面回答 Direction C 的问题：合成缺陷能教会判别头区分合成缺陷，
-但这份能力**在基线本来就强的地方不产生任何价值**，在真实缺陷上还倒扣 4.55 点。
+This is a direct answer to what Direction C asks: synthetic defects do teach a discriminator to
+separate synthetic defects, but that ability is worth **nothing where the baseline is already strong**,
+and on real defects it costs **4.55 points**.
 
 ---
 
-## 8. 局限
+## 8. Limitations
 
-1. **单一种子**：判别头只训练了 seed 0，没有跨训练种子的重复；§5 的 ± 是评测种子的离散度。
-2. **探针是合成的**：α 曲线的绝对数值不代表真实缺陷的难度分布。
-3. **真实数据在"低信号区间"的占比未测量**——7.2 的右下角是空白，不是"接近零"。
-4. **标签精度 0.31、训练预算小**（160 张合成图、200 步全批量）：§6 的结论应读作
-   "在此监督强度下"。修标签后重训**未做**（那会变成看完结果改设计）。
-5. **pixel AUROC 未测**：判别头产出的是逐 patch 分数，需要上采样后按官方评测代码计算，本轮未完成。
-   这是与 PDF §6.2 的一处已知差距。
+1. **One training seed.** The head was trained with seed 0 only; the ± in §5 is the spread over
+   evaluation seeds.
+2. **The probes are synthetic.** The absolute values on the α axis do not represent the difficulty
+   distribution of real defects.
+3. **The share of real data in the low-signal regime was never measured** — the bottom-right cell of
+   the 2×2 in §7.2 is blank, not "close to zero".
+4. **Label precision 0.31 and a small training budget** (160 synthetic images, 200 full-batch steps):
+   §6 should be read as "under this supervision strength". Retraining with clean labels was **not**
+   done, because that would mean changing the design after seeing the probe result.
+5. **Pixel AUROC was not computed for the head.** It produces per-patch scores that would need the
+   official upsampling and evaluation code; this round did not run it. This is a known gap against
+   §6.2 of the assignment.
