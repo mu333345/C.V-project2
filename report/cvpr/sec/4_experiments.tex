@@ -319,6 +319,26 @@ nearest-neighbour rule has stopped carrying information. The corresponding cell 
 real data with a weak baseline is empty, and filling it is the first thing a
 follow-up would need to do.
 
+\paragraph{Two directions we tried and dropped.}
+Before settling on the discriminator we ran two other improvements to
+completion, and both are reported here because their failures are informative.
+
+The first is lighting suppression, motivated by the physics-guided specular
+filtering of Li~\cite{li2026physics}: patches whose brightness marks them as
+highlight or shadow are removed from the memory bank and from the top-1\,\% pool.
+We swept eighteen (mode $\times$ percentile $\times$ $\beta$) configurations and
+none beat the baseline, the best reaching 0.9608 against 0.9623. The failure has a
+direct cause: the ground-truth patches are flagged by the lighting prior 1.6--5.6
+times more often than a random patch, so the filter deletes defects together with
+the highlights it was meant to remove. Subtraction is the wrong operation here.
+
+The second is intermediate-layer fusion, motivated by subspace methods that
+average several DINOv2 layers before scoring~\cite{lendering2026subspacead}. We
+averaged the last layers' patch features and scored them as before: candle gains
+$+1.9$ points, cashew loses $3.5$, and the two-category mean of $+0.34$ is not
+significant, with the sign flipping between categories. Neither direction survives
+its own ablation, so neither is claimed as an improvement.
+
 \paragraph{A result we withdrew.}
 An early version of the colour-cue variant we also tried reported perfect
 separation (image AUROC 1.000 on every probe family). An independent
