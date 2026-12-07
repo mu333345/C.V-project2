@@ -1,0 +1,43 @@
+{
+  "candle": {
+    "patch_auc": 0.8133982873680654,
+    "patch_acc": 0.8676853501438947,
+    "n_pos": 1153,
+    "n_neg": 101005
+  },
+  "capsules": {
+    "patch_auc": 0.7168252359175863,
+    "patch_acc": 0.8144098719564785,
+    "n_pos": 1148,
+    "n_neg": 149582
+  },
+  "cashew": {
+    "patch_auc": 0.7582899408319813,
+    "patch_acc": 0.7689984535613572,
+    "n_pos": 1357,
+    "n_neg": 53608
+  },
+  "chewinggum": {
+    "patch_auc": 0.7290537286601999,
+    "patch_acc": 0.7943814004982009,
+    "n_pos": 1328,
+    "n_neg": 70932
+  },
+  "fryum": {
+    "patch_auc": 0.7507034306552031,
+    "patch_acc": 0.7682469928730387,
+    "n_pos": 1337,
+    "n_neg": 69661
+  },
+  "pipe_fryum": {
+    "patch_auc": 0.8407396471368188,
+    "patch_acc": 0.774779089167645,
+    "n_pos": 1362,
+    "n_neg": 63370
+  },
+  "macro": {
+    "patch_auc": 0.768168378428309,
+    "patch_acc": 0.7980835263667693,
+    "verdict": "LEARNED the synthetic task -> the tie with 1-NN is not a training failure"
+  }
+}
