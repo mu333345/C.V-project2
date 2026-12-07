@@ -1,41 +1,83 @@
 \section{Method}
-% BUDGET 3.0 columns, of which Fig. 1 (pipeline) takes about 1.
-
-\subsection{Problem setting}
-% 1 short paragraph: VisA 1cls, six categories, first 20 sorted normal training
-% images reserved for calibration and excluded from every reference selection,
-% the rest sliced deterministically per (shot, seed) so every method sees the
-% same references. Metrics: image AUROC (main), pixel AUROC, mean +- std over
-% seeds 0/1/2.
-\noindent\textit{[stub]}
+\label{sec:method}
 
 \begin{figure*}[t]
   \centering
   % \includegraphics[width=\textwidth]{fig/pipeline.pdf}
-  \fbox{\parbox[c][5.2cm][c]{0.92\textwidth}{\centering
+  \fbox{\parbox[c][5.0cm][c]{0.92\textwidth}{\centering
     \textbf{[Fig. 1 --- pipeline, to be drawn]}\\ Part 1 template difference / AE / SSM
-    $\rightarrow$ Part 2 frozen DINOv2 $+$ patch $k$-NN $\rightarrow$ Part 3
-    synthetic probes and the lightweight discriminator}}
-  \caption{Overview. The same references, preprocessing and evaluator are used
-  throughout; only the scoring stage changes between parts.}
+    $\rightarrow$ Part 2 frozen DINOv2 $+$ patch $k$-NN $\rightarrow$ Part 3 synthetic
+    probes and the lightweight discriminator}}
+  \caption{Overview. The same splits, references, preprocessing, resolution and
+  evaluation code are used in all three parts; only the scoring stage changes.}
   \label{fig:pipeline}
 \end{figure*}
 
+\subsection{Protocol}
+
+We use VisA~\cite{zou2022spot} in its official 1-class split and the six categories
+the assignment prescribes. The first twenty sorted normal training images of each
+category are reserved for calibration --- the 95th percentile of their scores
+defines the OK/NG threshold --- and never enter a memory bank or a reference
+selection. The remaining training images form a pool that is sliced
+deterministically into non-overlapping references per (shot, seed), so that every
+method in this report, including the official reproduction, sees exactly the same
+reference files. This is verified rather than assumed: the 72 reference sets and
+the 6 calibration sets were compared file by file against the previous run, and a
+re-run of one configuration produced maps that are byte-identical.
+
+The main metric is image AUROC, reported per category and as the unweighted mean
+over the six; pixel AUROC is computed with the project's shared evaluator over all
+test images, including normal images whose masks are empty. Both are threshold-free
+and are computed on scores before any thresholding. Unless stated otherwise the
+spread is the sample standard deviation over seeds 0/1/2.
+
 \subsection{Part 1: classical normality models}
-% BUDGET 1.0 column. Template difference (ECC-free, nearest template), a compact
-% autoencoder, and SSM (self-supervised masking). Keep conclusions, drop the
-% per-step description.
-\noindent\textit{[stub]}
+
+The required baseline compares a test image with the closest of the reference
+templates after resizing, and scores the difference map; we report its two
+variants with and without smoothing and keep the better. A compact convolutional
+autoencoder trained on the full normal set provides the second reference point. The
+third, SSM, masks random regions of a normal image and trains the network to
+predict them from the unmasked context, a self-supervised objective that forces the
+model to represent the object rather than to copy the input. All three are scored
+with the same aggregation as Part 2 so that the comparison is like for like.
 
 \subsection{Part 2: AnomalyDINO}
-% BUDGET 1.0 column. dinov2\_vits14 at 448 px, agnostic preprocessing, k=1,
-% FAISS on CPU; image score = mean of the top 1 % of patch distances.
-\noindent\textit{[stub]}
+
+We reproduce the official implementation without modification: DINOv2 ViT-S/14 at
+448\,px with the \emph{agnostic} preprocessing (rotation augmentation of the
+references and PCA background masking), $k{=}1$ nearest neighbour in L2-normalised
+feature space, FAISS on the CPU. The image score is the mean of the top 1\,\% of
+the patch-distance map. The reproduction covers 1/2/4/8 references and seeds
+0/1/2 and is checked against the reference implementation rather than against the
+published table, since rounding in a paper cannot distinguish a faithful pipeline
+from a similar one.
 
 \subsection{Part 3: one improvement}
-% BUDGET 1.0 column. The frozen discriminator: 2-layer MLP (384-256-1, 98,817
-% parameters) on the frozen patch features, trained on the same references plus
-% M=20 synthetic defect variants each, aggregated by the same top-1 % rule.
-% State explicitly that this is the single improvement, and that the probe
-% protocol that motivated it never used a test image.
-\noindent\textit{[stub]}
+
+Part~3 implements exactly one change to Part~2: the nearest-neighbour distance is
+replaced by a probability from a small discriminator trained on synthetic defect
+variants of the same references,
+\begin{equation}
+  q = \operatorname{mean}\big(\operatorname{top}\text{-}1\%\;\sigma(f_\theta(\mathbf{x}))\big),
+\end{equation}
+where $f_\theta$ is a two-layer perceptron (384--256--1, GELU, dropout 0.1;
+98{,}817 parameters) applied per patch and $\sigma$ is the logistic function.
+Everything else --- references, preprocessing, resolution, aggregation, evaluation
+code --- is unchanged.
+
+Training uses the reference images of that (category, shot, seed) and $M{=}20$
+synthetic variants of each, built from the assignment's Direction~C: colour blobs,
+texture patches taken from other normal images, and thin scratches, half of them
+blobs. A patch is labelled positive if it lies inside a $3\times3$ dilation of the
+injected mask and foreground according to the same PCA mask the pipeline uses.
+Optimisation is Adam with learning rate $10^{-3}$, weight decay $10^{-4}$, 200
+full-batch steps and a class-balanced binary cross-entropy.
+
+The failure mode the design targets was identified without consulting the test set.
+Defects are injected into \emph{normal training} images at sorted index $\ge 200$,
+away from every reference slice, and scored by the unmodified Part~2 method; the
+injected location is restricted to the pipeline's own foreground mask, because the
+official code forces the distance of background patches to zero and a defect placed
+there could never be detected. Section~\ref{sec:exp-part3} reports the outcome.

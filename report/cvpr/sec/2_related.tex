@@ -1,6 +1,38 @@
 \section{Related Work}
-% BUDGET 0.9 column. Sources: papers/ (10 recommended + AnomalyCLIP + SAM).
-% Four short paragraphs: reconstruction-based AD; embedding/memory AD (PaDiM,
-% PatchCore); foundation-model and few-shot AD (DINOv2, AnomalyDINO, AnomalyCLIP);
-% synthetic-defect supervision (DRAEM, CutPaste, NSA, SimpleNet).
-\noindent\textit{[stub --- to write]}
+
+\paragraph{Reconstruction and synthesis.}
+Early normal-only detectors reconstruct the test image and score the residual, or
+synthesise defects and learn to segment them. DRAEM~\cite{zavrtanik2021draem}
+blends Perlin-noise masks with external textures and trains a discriminative head;
+CutPaste~\cite{li2021cutpaste} derives its anomalies by copying and pasting
+patches and classifies the whole image; NSA~\cite{schluter2022nsa} improves the
+realism of that construction with Poisson blending. The common finding is that the
+realism of the synthetic defect, not its quantity, governs transfer to real
+defects. We take that literature seriously in Part~3, where the same question is
+posed as a controlled experiment rather than as an architectural choice.
+
+\paragraph{Embedding and memory banks.}
+PaDiM~\cite{defard2021padim} models each patch position with a multivariate
+Gaussian; PatchCore~\cite{roth2022patchcore} stores a coreset of nominal patches and
+scores by nearest neighbour. Both are training-free in the sense this report uses,
+and both make the same assumption as our Part~2 baseline: that a defect is far from
+everything normal. Part~3 tests where that assumption breaks.
+
+\paragraph{Foundation models.}
+DINOv2~\cite{oquab2024dinov2} provides the frozen backbone used throughout.
+AnomalyDINO~\cite{damm2025anomalydino} applies a patch-level $k$-NN to those
+features and is the method reproduced in Part~2; AnomalyCLIP~\cite{zhou2024anomalyclip}
+substitutes text prompts for the memory bank, and SAM~\cite{kirillov2023sam}
+supplies foreground masks for background suppression. EfficientAD~\cite{batzner2024efficientad}
+and the successor benchmark MVTec AD~2~\cite{heckler2026mvtec2} frame the
+efficiency and distribution-shift concerns that motivate reporting runtime and
+memory alongside accuracy.
+
+\paragraph{Synthetic supervision with frozen features.}
+SimpleNet~\cite{liu2023simplenet} argues that defects have little commonality in
+image space and synthesises anomalies in feature space instead, training a small
+discriminator; it is the closest structural relative of our Part~3 improvement,
+which likewise adds a learned head on frozen features. The difference is that our
+head is trained per (category, shot, seed) from the references themselves, and that
+we report the case where the added head loses to the nearest-neighbour rule it
+replaces. VisA~\cite{zou2022spot} is the benchmark throughout.

@@ -1,6 +1,47 @@
 \section{Introduction}
-% BUDGET 1.0 column.
-% (1) task and why few-shot matters; (2) what the three parts contribute;
-% (3) the headline: the improvement is negative and why that is informative;
-% (4) contributions list.
-\noindent\textit{[stub --- to write]}
+
+Industrial inspection asks two questions about the same image: is there a defect,
+and where is it? A deployed system usually has only a handful of known-good
+references and no labelled defects, so the task is few-shot, normal-only anomaly
+detection. Frozen foundation-model features have made the first half of this
+problem almost easy --- a patch-level nearest-neighbour search over DINOv2
+features reaches high image AUROC with eight references --- which shifts
+attention to the second half and to the question of what such a system still
+cannot see.
+
+This report follows the three-part structure of the course project. Part~1 builds
+the required classical baseline, a template-difference model, and two stronger
+normal-only learners; it establishes what a model that never sees a defect can
+and cannot do. Part~2 reproduces AnomalyDINO~\cite{damm2025anomalydino} with a
+frozen DINOv2 backbone over 1/2/4/8 references and three seeds, and verifies the
+reproduction at the level of the exact reference files rather than at the level of
+a rounded score. Part~3 is one improvement.
+
+The improvement did not work, and most of this paper is about establishing that
+honestly. Using a probe protocol that injects known synthetic defects into
+training images --- so that no test image or test label is consulted --- we find a
+concrete failure mode: smooth, boundary-free changes in local appearance barely
+move the frozen representation, and the detector scores them at chance. A
+lightweight discriminator trained on such defects learns the synthetic task (patch
+AUROC 0.768 on held-out samples) and still loses 4.6 points of image AUROC and
+15.1 points of pixel AUROC to the baseline it was meant to improve.
+
+Two decisions follow from that result and shape the paper. First, we treat a
+negative result as the deliverable rather than something to be tuned away: every
+number in Part~3 is reported as measured, including a significant difference on a
+probe setting that our own pre-registered criterion had already excluded from the
+comparison. Second, we discard a result that did not survive re-implementation:
+an early version of one variant reported perfect separation, an independent
+implementation of the same formula did not reproduce it, and it was withdrawn
+rather than explained.
+
+\noindent\textbf{Contributions.}
+(i)~A baseline analysis showing that a template-difference model localises
+(0.80 pixel AUROC) but fails to decide (0.57 image AUROC), and that normal-only
+learners close most of the gap to 0.86.
+(ii)~A reproduction of AnomalyDINO verified bit-for-bit against the previous run,
+with all 72 reference selections and all 6 calibration sets identical.
+(iii)~A probe protocol that measures a failure mode using training data alone, and
+a diagnostic that locates it in the representation rather than in the aggregation.
+(iv)~One improvement, its full evaluation, and the reason it fails --- including an
+image/pixel rank reversal that undercuts the two categories where it appears to win.

@@ -1,15 +1,23 @@
 \section{Experiments}
-% BUDGET 6.5 columns: Part 1 ~2, Part 2 ~2, Part 3 ~2.5. Figures 2-5 and
-% Tables 1-4 live here; place them first and check the page count before writing.
+\label{sec:exp}
 
 \subsection{Part 1: classical baselines}
-\noindent\textit{[stub --- two paragraphs of text]}
+
+Table~\ref{tab:part1} summarises the three normal-only models. The template
+baseline splits the two metrics in a way that is worth stating plainly: it
+localises (0.80 pixel AUROC, i.e. the difference map does land on the defect) but
+it cannot decide (0.57 image AUROC, barely above chance). Figure~\ref{fig:part1cases}
+shows why --- the largest residuals are pose, layout and illumination changes that
+have nothing to do with the defect, so ranking images by their strongest residual
+ranks by how far the scene moved. The autoencoder trades localisation for
+decisions, and the masked self-supervised model improves both, reaching 0.86 image
+AUROC while remaining 0.10 points behind the frozen-feature method of Part~2.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Part 1. Mean $\pm$ sample std over shots/seeds (template) and over
-seeds (AE, SSM).}
+\caption{Part 1. Sample standard deviation over the 72 (shot, seed, category)
+runs for the template model and over seeds for the two normal-only learners.}
 \label{tab:part1}
 \begin{tabular}{lcc}
 \hline
@@ -26,19 +34,42 @@ SSM                  & 0.8608 $\pm$ 0.0554 & 0.7577 $\pm$ 0.2750 \\
   \centering
   \includegraphics[width=\columnwidth]{fig/fig2_part1_cases.png}
   \caption{Part 1 failure cases, one per category: input, ground truth,
-  difference map. Pose, layout and illumination dominate the response.}
+  difference map. The strongest residuals sit on highlights and edges rather than
+  on the annotated defect.}
   \label{fig:part1cases}
 \end{figure}
 
+\paragraph{No knob in the baseline matters.}
+We ablated the template model along seven axes --- aggregation (mean versus
+top-1\,\%), blur radius, difference metric (absolute, gradient, SSIM), alignment and
+score aggregation --- over shots 1 and 8. Every variant stays in a band of
+0.556--0.589 image AUROC while pixel AUROC moves between 0.648 and 0.807. The
+insensitivity is the finding: the failure is not in the choice of distance or
+post-processing but in what a template difference can represent at all, since a
+defect that is smaller than a pose change is ordered below most normal images no
+matter how the residual is aggregated.
+
 \subsection{Part 2: AnomalyDINO reproduction}
-\noindent\textit{[stub --- protocol check (72/72 references, 6/6 calibration,
-bit-identical recomputation) compressed to three sentences, then per-shot
-behaviour.]}
+
+The reproduction is faithful before it is accurate. All 72 reference selections
+and all 6 calibration sets match the previous run file for file, and a re-run of
+the 8-shot/seed-0 configuration produced 960 patch-distance maps that are
+byte-identical to the stored ones --- so the pipeline, not merely the score, is
+reproduced.
+
+Table~\ref{tab:part2} reports the result over references. Image AUROC rises from
+0.9461 at one reference to 0.9662 at eight, but the increments shrink
+($+0.0071$, $+0.0082$, $+0.0048$), and the remaining error is concentrated:
+candle is the weakest category at 0.9346 while chewinggum is already saturated at
+0.9889. Pixel localisation is nearly flat at 0.978--0.982 throughout, which is the
+signature of a coarse patch grid rather than of a representation that improves with
+more references.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Part 2. AnomalyDINO, six-category mean $\pm$ std over seeds 0/1/2.}
+\caption{Part 2. AnomalyDINO on six VisA categories, mean $\pm$ std over seeds
+0/1/2.}
 \label{tab:part2}
 \begin{tabular}{lcc}
 \hline
@@ -52,23 +83,95 @@ shots & image AUROC & pixel AUROC \\
 \end{tabular}
 \end{table}
 
+\begin{table}[t]
+\centering
+\small
+\caption{Part 2 per category, image AUROC, mean over seeds 0/1/2.}
+\label{tab:part2cat}
+\begin{tabular}{lcccc}
+\hline
+category & 1-shot & 2-shot & 4-shot & 8-shot \\
+\hline
+candle      & 0.8998 & 0.9190 & 0.9277 & 0.9346 \\
+capsules    & 0.9772 & 0.9774 & 0.9806 & 0.9813 \\
+cashew      & 0.9355 & 0.9345 & 0.9328 & 0.9459 \\
+chewinggum  & 0.9850 & 0.9857 & 0.9894 & 0.9889 \\
+fryum       & 0.9575 & 0.9703 & 0.9744 & 0.9813 \\
+pipe\_fryum & 0.9218 & 0.9323 & 0.9636 & 0.9650 \\
+\hline
+mean        & 0.9461 & 0.9532 & 0.9614 & 0.9662 \\
+\hline
+\end{tabular}
+\end{table}
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{fig/fig_auroc_vs_shots.png}
-  \caption{Part 2: image AUROC against the number of references.}
+  \includegraphics[width=\columnwidth]{fig/fig3_part2_shots.png}
+  \caption{Part 2: six-category mean image AUROC against the number of
+  references (error bars: std over seeds); grey lines are individual categories.}
   \label{fig:aurocshots}
 \end{figure}
 
-\subsection{Part 3: the failure mode, and one improvement}
-\noindent\textit{[stub --- probe protocol in three sentences; the blind spot
-(P2 0.503, hit rate 0.057 against 0.588) and the feature-shift diagnostic
-(0.030 against 0.706--0.718); then the result.]}
+\subsection{Part 3: a failure mode, and one improvement}
+\label{sec:exp-part3}
+
+\paragraph{What the baseline cannot see.}
+On the synthetic probes the official score separates strong defects (P4, 0.994)
+and texture swaps (P3, 1.000) and thin high-contrast scratches (P1, 0.983) from
+normal images, but smooth, boundary-free colour blobs (P2) score at chance
+(0.503). The hit rate says the same thing more directly: of the eleven patches the
+aggregation averages, only 0.013--0.153 land on the injected region for P2 against
+0.427--0.680 for P4. The cause is in the representation --- the injected patch
+moves the frozen feature by $1-\cos = 0.030$ for P2 against 0.588--0.718 for the
+other three families, and detectability tracks that shift almost one to one.
+An amplitude control (same geometry and hue, $\alpha$ from 0.18 to 0.90) reaches
+0.748 with a shift of 0.198: amplitude matters, the smoothness of the change
+matters, and neither alone explains the blind spot. In real data a defect that is
+both small and low-contrast accounts for only 6\,\% of the annotated test images,
+so the blind spot is real but is not the dominant error source.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Part 3 on real VisA. Image AUROC is the six-category mean over seeds;
-the pixel row is 8-shot only. Both discard the improvement.}
+\caption{Part 3 probes, six-category macro averages; hit@top-1\,\% is the share of
+the averaged patches that land on the injected region.}
+\label{tab:probes}
+\begin{tabular}{lccc}
+\hline
+family & image AUROC & hit@top-1\,\% & shift \\
+\hline
+P1 thin scratch  & 0.983 & 0.246 & 0.706 \\
+P2 soft blob     & 0.503 & 0.057 & 0.030 \\
+P3 texture swap  & 1.000 & 0.453 & 0.718 \\
+P4 strong defect & 0.994 & 0.588 & 0.588 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{How common is such a defect?}
+This is an analysis on test ground truth, used to bound the claim and never to
+choose anything. Of the 516 anomalous test images that carry a mask, 34\,\% cover
+three grid cells or fewer and 40\,\% have an inside-to-outside detail ratio below
+1.5, but only 6\,\% are both, and that 6\,\% is concentrated in cashew (26\,\%) and
+chewinggum (7\,\%) while pipe\_fryum has no low-contrast defect at all. The blind
+spot is therefore real and measurable, and it is a minority of the evaluation set
+rather than its main error source.
+
+\paragraph{The improvement.}
+The discriminator learns its own task: on held-out synthetic samples it reaches a
+patch AUC of 0.768, so its failure below is not a training failure. On real VisA it
+loses at every reference count (Table~\ref{tab:part3}), from 12.7 points at one
+reference to 4.6 at eight, and it loses more on localisation than on detection ---
+15.1 points at 8-shot against 4.6. Table~
+ef{tab:part3cat} breaks the image
+number down by category: the deficit is smallest for candle and largest for
+cashew and chewinggum, and it shrinks with more references.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Part 3 on real VisA. Image rows are the six-category mean over seeds;
+the pixel row is 8-shot. The improvement loses everywhere.}
 \label{tab:part3}
 \begin{tabular}{lccc}
 \hline
@@ -83,20 +186,67 @@ pixel, 8-shot & 0.9820 & 0.8308 & $-0.1512$ \\
 \end{tabular}
 \end{table}
 
+\begin{table}[t]
+\centering
+\small
+\caption{Part 3 per category: image AUROC of the discriminator, mean over seeds.
+For reference the official 8-shot values are 0.9346, 0.9813, 0.9459, 0.9889,
+0.9813 and 0.9650 in the same order; only cashew and pipe\_fryum gain, and both
+gains vanish once localisation is measured.}
+\label{tab:part3cat}
+\begin{tabular}{lcccc}
+\hline
+category & 1-shot & 2-shot & 4-shot & 8-shot \\
+\hline
+candle      & 0.8445 & 0.8431 & 0.7952 & 0.8186 \\
+capsules    & 0.8557 & 0.8756 & 0.9247 & 0.8966 \\
+cashew      & 0.7041 & 0.7503 & 0.8931 & 0.9525 \\
+chewinggum  & 0.7033 & 0.8331 & 0.8901 & 0.9331 \\
+fryum       & 0.8941 & 0.9353 & 0.9387 & 0.9518 \\
+pipe\_fryum & 0.9109 & 0.8716 & 0.9595 & 0.9713 \\
+\hline
+mean        & 0.8188 & 0.8515 & 0.9002 & 0.9206 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Detection without localisation.}
+Per category the two metrics disagree in order, with a rank correlation of
+$-0.77$: the two categories where the discriminator gains on image AUROC
+(cashew $+0.65$, pipe\_fryum $+0.63$) are the two where it loses most on pixel
+AUROC ($-26.4$ and $-33.3$), and neither image-level gain is significant under a
+paired bootstrap ($p = 0.65$ and $p = 0.41$). Figure~\ref{fig:part3cases} shows
+the pattern on single images: the official map places 91\,\% and 55\,\% of its
+top-1\,\% cells on the defect, the discriminator 36\,\% and 0\,\%. A score that
+ranks the image correctly and localises the defect in the wrong place is not a
+partial success in inspection.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{fig/part3_cases.png}
-  \caption{Part 3 on two real images. The official score puts 91\,\% and 55\,\%
-  of its top-1\,\% cells on the defect; the discriminator puts 36\,\% and 0\,\%.
-  It detects, but it does not localise.}
+  \caption{Part 3 on two real images: input, ground truth, official map, head map.
+  The discriminator detects but does not localise.}
   \label{fig:part3cases}
 \end{figure}
+
+\paragraph{Where the advantage lives.}
+Sweeping the probe strength
+(Table~\ref{tab:alpha}, Figure~\ref{fig:alpha}) separates two questions that the
+end-to-end result conflates. Our pre-registered criterion admits a setting as
+comparable when the official method scores in $[0.70, 0.85]$; two settings
+qualify, and at both the discriminator is level with the baseline --- $+0.023$
+($p=0.20$) and $+0.002$ ($p=0.91$). The one significant difference, $+0.061$ at
+$\alpha=0.30$, occurs where the baseline is itself near chance (0.546) and lies
+outside the comparable band; it is reported as a marginal observation, not as the
+result. The discriminator is ahead only where the baseline has no signal, level
+where the baseline works, and behind on real data.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Part 3 across probe strength $\alpha$. The protocol admits settings with
-official AUROC in $[0.70,0.85]$ as comparable; both such settings are null.}
+\caption{Part 3 across probe strength $\alpha$. Two settings satisfy the
+pre-registered comparability condition (official AUROC in $[0.70,0.85]$); both are
+null.}
 \label{tab:alpha}
 \begin{tabular}{lccccl}
 \hline
@@ -105,8 +255,8 @@ $\alpha$ & official & discrim. & $\Delta$ & $p$ & band \\
 0.18 & 0.503 & 0.537 & $+0.034$ & --- & no \\
 0.30 & 0.546 & 0.607 & $+0.061$ & 0.0014 & no \\
 0.50 & 0.632 & 0.651 & $+0.018$ & 0.34 & no \\
-0.70 & 0.710 & 0.733 & $+0.023$ & 0.20 & \textbf{yes} \\
-0.90 & 0.748 & 0.750 & $+0.002$ & 0.91 & \textbf{yes} \\
+0.70 & 0.710 & 0.733 & $+0.023$ & 0.20 & yes \\
+0.90 & 0.748 & 0.750 & $+0.002$ & 0.91 & yes \\
 \hline
 \end{tabular}
 \end{table}
@@ -114,8 +264,64 @@ $\alpha$ & official & discrim. & $\Delta$ & $p$ & band \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{fig/fig5_alpha.png}
-  \caption{Part 3 along the difficulty axis. The discriminator is ahead where the
-  baseline is at or near chance, level where the baseline becomes usable, and
-  behind on real data.}
+  \caption{Part 3 along the difficulty axis; the shaded band is the pre-registered
+  comparable range and both points inside it are non-significant.}
   \label{fig:alpha}
 \end{figure}
+
+\paragraph{Cost.}
+Both methods share the DINOv2 feature extraction, which dominates: 0.333\,s per
+image at 448\,px on an RTX 4060 Laptop for Part~2. They differ only in the scoring
+stage. The discriminator has 98{,}817 parameters, trains in 0.39\,s per
+(category, shot, seed) and adds 0.65\,ms per image at scoring time with a peak of
+148\,MB, measured on an RTX A6000. Because the two figures were taken on different
+devices they are reported separately and must not be subtracted; the assignment
+asks for timings on the same device, which this round did not repeat for Part~2.
+
+\paragraph{Probe construction.}
+Each family is generated by injecting a defect into a normal training image at
+sorted index $\ge 200$ --- outside every reference slice used by any configuration.
+The injection centre is drawn from the pipeline's own PCA foreground mask and the
+shape is sized in units of one map cell, so that a probe is comparable across
+images of different resolution: the thin scratch is 0.15--0.3 cells wide and 4--10
+long, the soft blob has $\sigma = 0.8$--$1.4$ cells, and the texture swap and the
+strong defect are 2--3 cell squares. Fifty images per family per category are
+scored against 150 untouched normal images from the same pool. Nothing in this
+procedure reads a test image.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Where the discriminator's advantage lives. The gain appears only where
+the baseline has no signal, and in-distribution only; on real data the sign flips.}
+\label{tab:twobytwo}
+\begin{tabular}{lll}
+\hline
+ & baseline has signal & baseline has no signal \\
+\hline
+in-distribution & $+0.023$ ($p{=}0.20$) & $+0.061$ ($p{=}0.0014$) \\
+                & $+0.002$ ($p{=}0.91$) & $+0.034$ \\
+out-of-distribution & $-0.046$ & not measured \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Reading the table together.}
+Table~\ref{tab:twobytwo} collects the four conditions the paper measures. Inside
+the synthetic distribution the discriminator is ahead by a small and
+non-significant margin wherever the baseline already has signal, ahead by a large
+and significant margin where the baseline has none, and outside the distribution ---
+on real defects --- behind in every configuration. The pattern is monotone in
+exactly one variable, and it is not the one an improvement is usually judged by:
+a learned decision boundary is worth something only in the regime where the
+nearest-neighbour rule has stopped carrying information. The corresponding cell for
+real data with a weak baseline is empty, and filling it is the first thing a
+follow-up would need to do.
+
+\paragraph{A result we withdrew.}
+An early version of the colour-cue variant we also tried reported perfect
+separation (image AUROC 1.000 on every probe family). An independent
+implementation of the same formula gave 0.47 and 0.42, and the cue on its own
+scored 0.514 on the blind spot it was meant to fix. We withdraw the number rather
+than search for an explanation that would rescue it; the same policy applies to the
+rest of this section.

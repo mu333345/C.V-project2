@@ -1,5 +1,42 @@
 \section{Discussion and Limitations}
-% BUDGET 0.8 column. Merge the Limitations sections of the three drafts:
-% single training seed; synthetic probes are not real defects; the share of real
-% data in the near-chance regime was not measured; pixel AUROC at 8-shot only.
-\noindent\textit{[stub --- to write]}
+
+The Part~3 result is negative but not empty, and it is worth separating what it
+establishes from what it does not. What it establishes is a mechanism with two
+independent measurements behind it: a patch-level change that barely moves the
+frozen feature (0.030) is invisible to a metric built on that feature, and a
+discriminator trained on the same defects inherits the same blindness. What it does
+not establish is that no scorer can do better --- an over-wide decision boundary
+(a direct consequence of the dilated training labels, which puts up to 13--24\,\% of
+clean cells on the anomalous side) and a training budget of 160 synthetic images
+are both sufficient to produce the observed gap on their own.
+
+Several limitations bound the conclusions. The discriminator was trained with a
+single seed per configuration, so the intervals in Table~\ref{tab:part3} describe
+evaluation seeds and not training variability. The probes are synthetic: the
+$\alpha$ axis orders difficulty within our generator and does not measure the
+difficulty distribution of real defects. The share of real data that falls in the
+near-chance regime is unmeasured, which is why the failure mode is described as a
+boundary case rather than as the main error source --- 6\,\% of annotated defects
+match it. Pixel AUROC for the improvement is reported at 8-shot only. And the
+label precision of the synthetic positives is 0.31, so every statement about the
+discriminator should be read as conditional on that supervision strength;
+retraining with exact masks was deliberately not attempted once the probe result
+was known, because that would mean changing the design after seeing the answer.
+
+What would close the gap is not a better head on the same features. Two directions
+follow from the measurements rather than from taste. The first is a representation
+that carries local appearance at the patch scale: a colour statistic evaluated
+under a fixed illumination normalisation, or a learned feature distilled from one,
+since the blind spot is a property of the frozen feature and no classifier applied
+after it can recover information that is not there. The second is an evaluation
+that separates the regimes --- a held-out category set, or a probe axis with an
+established operating band --- so that a method can be judged where it is
+measurable rather than on a single number averaged over a distribution it was never
+designed for. Both are cheaper than another round of architecture search, and both
+were out of scope here.
+
+One methodological lesson is worth recording. An earlier direction in this project
+derived its hypothesis from test ground truth; once noticed, the entire direction
+was withdrawn rather than re-argued. The probe protocol of Part~3 exists because
+of that: a failure mode can be measured, and an improvement designed against it,
+without any test image entering the loop.
