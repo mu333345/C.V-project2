@@ -9,8 +9,9 @@
 ## 1. In one sentence
 
 > A probe protocol confined entirely to the training side identifies one concrete, measurable
-> failure mode. The lightweight discriminator built for it beats the nearest-neighbour baseline
-> **in-distribution** (on synthetic probes) but is **4.55 points worse at 8-shot on real VisA**.
+> failure mode. The discriminator built for it **matches** nearest-neighbour at the amplitude where
+> the probe is comparable (+2.3 points, n.s.) and **exceeds it only where the baseline is itself at
+> chance** (+6.1, p = 0.0014); on real VisA it is **4.55 points worse at 8-shot**.
 
 ---
 
@@ -171,25 +172,41 @@ becomes 9–20 cells. Measured precision of those positives (`head_label_noise.j
 (blob 0.34, texture 0.34, scratch 0.20) — roughly **two thirds of the "defect" patches are clean**.
 
 **An over-wide boundary.** Derived from accuracy against the 98.9 % all-clean baseline
-(FP = N(1−acc) − FN ≤ N(1−acc)), the head labels **at most 13–24 %** of clean cells anomalous across
-the six categories (13.4 % candle to 23.7 % cashew/fryum). That is why it degrades on real data:
-on categories where nearest-neighbour is already saturated, a wide boundary is pure noise.
+(FP = N(1−acc) − FN ≤ N(1−acc)), the head labels **at most 13–24 %** of clean cells anomalous
+(13.4 % candle to 23.7 % cashew/fryum). This follows directly from the dilated training labels and is
+a plausible source of false alarms — **but it does not order the per-category deltas**: candle has
+the narrowest boundary (13.4 %) and the largest loss (−11.6), whereas cashew has the widest (23.7 %)
+and a small gain (+0.65). We therefore report the boundary width as a measured property,
+**not as the mechanism** for the overall drop.
 
 > The 13–24 % figure is an **upper bound** — it assumes every positive was classified correctly. The
 > confusion matrix was not tabulated directly.
+
+### 6.3 The largest effect we cannot explain: candle (−11.6)
+
+Candle is the worst category by a wide margin and §6.2 explicitly does not account for it. A
+plausible direction: in this dataset patch distance on candle correlates strongly with brightness
+(ρ = 0.73; the top 1 % of distances average brightness 222 against an image mean of 121, a 1.83×
+ratio — `part3_A_lighting_negative.md`). A head trained on high-contrast synthetic defects would be
+expected to fire on specular highlights. **We did not test this directly**, so it is a hypothesis
+offered for the next iteration, not a result.
 
 ### 6.5 Directions refuted (each pre-registered, run, and rejected by the data)
 
 | direction | measured | why rejected |
 |---|---|---|
-| Spatial support scoring† | +0.38 at 8-shot (p = 0.13); candle +2.4 (p < 0.001) | the hypothesis was derived from test ground truth → the design is contaminated; archived, not reported as a result |
+| Spatial support scoring † | +0.38 at 8-shot (p = 0.13); candle +2.4 (p < 0.001) | the hypothesis was derived from test ground truth → the design is contaminated; archived, not reported as a result |
 | Colour-cue fusion | P2 0.503 → 1.000 on the first run | **not reproducible**: an independent implementation of the same formula gives 0.47 / 0.42 |
 | Colour cue alone | P2 0.514 (six categories × three mask conventions) | no signal |
 | Colour cue under illumination shift | FPR **59.7 %** (grey-world) / 100 % (raw, Lab) | the pre-registered bar was < 10 % |
-| Direct lighting suppression | 18 (mode × p × β) configurations, best 0.9608 vs baseline 0.9623 | ground-truth patches are flagged by the lighting prior 1.6–5.6× more often than random |
+| Direct lighting suppression | 18 (mode × p × β) configurations, best 0.9608 vs baseline 0.9623 | ground-truth patches are flagged by the lighting prior 1.6–5.6× more often than random. Full record in `part3_A_lighting_negative.md` |
 
 > **We saw 1.000, then recomputed the same formula with an independent implementation. It did not
 > reproduce. We withdrew the number rather than searching for an explanation that would rescue it.**
+
+> † The spatial-support route predates this part of the work and is archived at tag
+> `archive/part3-2026-12-06`; its hypothesis was derived from test ground truth, which is why it is
+> listed here rather than reported as a result.
 
 ---
 
