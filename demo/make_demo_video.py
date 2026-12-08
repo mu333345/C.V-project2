@@ -237,7 +237,7 @@ def main():
 
         for k in range(1, len(panels) + 1):
             emit(strip(k), 1.4)
-        note = "Part 2 concentrates on the defect; the discriminator's map is broader and spills off the object"
+        note = "Part 2 concentrates on the defect; the discriminator's response is spread over the whole object"
         final = strip(len(panels))
         cv2.putText(final, note, (60, 600), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (200, 200, 200), 2, cv2.LINE_AA)
         cv2.putText(final, "pixel AUROC on this category: 0.992 official, 0.659 discriminator",

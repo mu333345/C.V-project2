@@ -55,20 +55,22 @@ scores one image with all three methods and puts the heatmaps side by side:
 ```bash
 python make_demo_video.py --three-methods
 # or just the still:
-python three_methods.py --image .../chewinggum/test/bad/053.JPG --category chewinggum     --gt .../chewinggum/ground_truth/bad/053.png --out triptych.png
-```
+python three_methods.py --image .../pipe_fryum/test/bad/045.JPG --category pipe_fryum \
+    --gt .../pipe_fryum/ground_truth/bad/045.png --out triptych.png
 
 | panel | what it shows on `pipe_fryum/045` |
 |---|---|
 | Part 1, template difference | almost nothing: the difference map is near-flat on this texture |
 | Part 2, official AnomalyDINO | response concentrated on the object, over the defect |
-| Part 3, discriminator | a **broader** response that spills off the object and onto the background |
+| Part 3, discriminator | the response is elevated across the whole object rather than concentrated on the defect |
 
 pipe_fryum is the category where the discriminator loses most of its localisation
 (0.992 -> 0.659 pixel AUROC, -33.3 points), so it is the honest place to show that
 gap; on chewinggum the same head nearly matches the baseline (0.996 -> 0.968). Each
 map is normalised to its own range, so the comparison is of *where* each method puts
-its response, not how large it is.
+its response, not how large it is. Nothing here scores the background: every map is
+computed on the foreground mask and set to its minimum outside it, so the faint halo
+around the object is the sigma = 4 upsampling, not a background response.
 
 ## Fidelity
 
