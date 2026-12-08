@@ -21,3 +21,5 @@ Thumbs.db
 # large experiment artifacts (summaries and per-run json ARE committed)
 results/**/anomaly_maps/
 results/**/*.tiff
+
+anomaly_demo.zip

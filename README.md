@@ -287,6 +287,24 @@ The probes, the discriminator, the amplitude control and the alpha sweep are eac
 pre-registered in `report/part3_plan.md`; every number in
 `report/part3_results.md` points at a json under `results/part2_summary/`.
 
+## Demo
+
+`demo/` scores one image and returns a score, an OK/NG decision and a heatmap:
+
+```bash
+python demo/demo.py --image /path/to/094.JPG --category candle
+python demo/demo.py --image ... --category candle --gt .../000.png
+```
+
+The OK/NG threshold is the 95th percentile of the 20 calibration images in
+`splits/calib_indices.json`; no test image is used to set it (`demo/calib_scores.py`
+reproduces `demo/thresholds.json`). The scoring core reproduces the Part 2 pipeline
+to 3.5e-6 against the stored scores, so the demo and the report cannot disagree.
+
+`demo/demo.mp4` (22 s, script-rendered, not screen-captured) walks through four
+cases: a detected defect, a **missed** one, a correctly cleared normal image, and a
+**false alarm**. Two of the four are failures, deliberately — see `demo/README.md`.
+
 ## Environment notes
 
 - conda `envs/` under `/opt/miniconda3` is not writable — create the environment
