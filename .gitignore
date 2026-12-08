@@ -23,3 +23,5 @@ results/**/anomaly_maps/
 results/**/*.tiff
 
 anomaly_demo.zip
+
+texput.log
