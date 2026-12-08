@@ -104,8 +104,17 @@ def build(category, image_path, data_root=DEFAULT_DATA, splits=DEFAULT_SPLITS):
     p3 = head_map(category, image_path, data_root, splits)
     for d in (p1, p2, p3):
         shape = d["rgb"].shape[:2]
-        up = dists2map(d["map"], (shape[0], shape[1], 3)) if d["map"].shape != shape \
-            else d["map"]
+        m = np.asarray(d["map"], dtype=np.float64)
+        if m.shape != shape:
+            # The head's background is -inf (0 for the official distance). -inf survives
+            # the resize and the gaussian, and the min-max normalisation then turns the
+            # whole panel into NaN, which renders as a single flat colour. Replace it with
+            # the smallest finite value first, as the paper's figure script does.
+            finite = np.isfinite(m)
+            m = np.where(finite, m, m[finite].min() if finite.any() else 0.0)
+            up = dists2map(m, (shape[0], shape[1], 3))
+        else:
+            up = m
         d["overlay"] = _jet(np.asarray(up, dtype=np.float64), d["rgb"])
     return [p1, p2, p3]
 

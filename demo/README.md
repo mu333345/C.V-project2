@@ -58,13 +58,15 @@ python make_demo_video.py --three-methods
 python three_methods.py --image .../chewinggum/test/bad/053.JPG --category chewinggum     --gt .../chewinggum/ground_truth/bad/053.png --out triptych.png
 ```
 
-| panel | what it shows on `chewinggum/053` |
+| panel | what it shows on `pipe_fryum/045` |
 |---|---|
-| Part 1, template difference | fires on the object's rim and the background texture, not on the defect |
-| Part 2, official AnomalyDINO | the top-1 % of the map sits on the defect mask |
-| Part 3, discriminator | flat over the whole object: it detects, but has nothing to localise with |
+| Part 1, template difference | almost nothing: the difference map is near-flat on this texture |
+| Part 2, official AnomalyDINO | response concentrated on the object, over the defect |
+| Part 3, discriminator | a **broader** response that spills off the object and onto the background |
 
-That is the pixel-AUROC result of the report (0.982 vs 0.831) as one picture. Each
+pipe_fryum is the category where the discriminator loses most of its localisation
+(0.992 -> 0.659 pixel AUROC, -33.3 points), so it is the honest place to show that
+gap; on chewinggum the same head nearly matches the baseline (0.996 -> 0.968). Each
 map is normalised to its own range, so the comparison is of *where* each method puts
 its response, not how large it is.
 

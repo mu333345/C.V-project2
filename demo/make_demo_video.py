@@ -109,6 +109,9 @@ def main():
     ap.add_argument("--out", type=Path, default=HERE / "demo.mp4")
     ap.add_argument("--three-methods", action="store_true",
                     help="append a segment scoring one image with all three methods")
+    ap.add_argument("--three-case", default="pipe_fryum/bad/045.JPG",
+                    help="image for that segment; pipe_fryum is where the head loses most "
+                         "pixel AUROC (-33.3), so it is the honest place to show the gap")
     args = ap.parse_args()
 
     thr = json.loads(args.thresholds.read_text())
@@ -200,10 +203,12 @@ def main():
     if args.three_methods:
         from three_methods import build as build_three
 
-        case = rendered[0]
-        methods = build_three(case["cat"], args.data_root / case["cat"] / "test" /
-                              case["split"] / case["name"], args.data_root, args.splits)
-        panels = [("input", case["res"]["image"][:, :, ::-1])]
+        tcat, tsplit, tname = args.three_case.split("/")
+        case = {"cat": tcat, "split": tsplit, "name": tname}
+        img_path = args.data_root / tcat / "test" / tsplit / tname
+        thr_cat = thr[tcat]["threshold"]
+        methods = build_three(tcat, img_path, args.data_root, args.splits)
+        panels = [("input", cv2.cvtColor(methods[0]["rgb"], cv2.COLOR_RGB2BGR))]
         gt_path = args.data_root / case["cat"] / "ground_truth" / "bad" / (Path(case["name"]).stem + ".png")
         if gt_path.exists():
             gt = cv2.imread(str(gt_path), cv2.IMREAD_GRAYSCALE)
@@ -232,9 +237,11 @@ def main():
 
         for k in range(1, len(panels) + 1):
             emit(strip(k), 1.4)
-        note = "Part 1 fires on edges, Part 2 lands on the defect, Part 3 is flat"
+        note = "Part 2 concentrates on the defect; the discriminator's map is broader and spills off the object"
         final = strip(len(panels))
-        cv2.putText(final, note, (60, 610), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (200, 200, 200), 2, cv2.LINE_AA)
+        cv2.putText(final, note, (60, 600), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (200, 200, 200), 2, cv2.LINE_AA)
+        cv2.putText(final, "pixel AUROC on this category: 0.992 official, 0.659 discriminator",
+                    (60, 645), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (170, 170, 170), 2, cv2.LINE_AA)
         emit(final, 4.0)
 
     emit(text_frame("Limits, stated on purpose", lines), 3.0)
