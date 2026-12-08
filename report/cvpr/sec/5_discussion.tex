@@ -6,7 +6,7 @@ independent measurements behind it: a patch-level change that barely moves the
 frozen feature (0.030) is invisible to a metric built on that feature, and a
 discriminator trained on the same defects inherits the same blindness. What it does
 not establish is that no scorer can do better. We originally argued that the
-over-wide boundary implied by the dilated labels (up to 13--24\,% of clean
+over-wide boundary implied by the dilated labels (up to 13--24\,\% of clean
 cells on the anomalous side) and the budget of 160 synthetic images were each
 sufficient to produce the gap. That argument was untested, and the brief asks for a
 controlled experiment rather than for an explanation, so we ran one.
@@ -41,7 +41,7 @@ $\alpha$ axis orders difficulty within our generator and does not measure the
 difficulty distribution of real defects. The share of real data that falls in the
 near-chance regime is unmeasured, which is why the failure mode is described as a
 boundary case rather than as the main error source --- 6\,\% of annotated defects
-match it. Pixel AUROC for the improvement is reported at 8-shot only. And the
+match it. Pixel AUROC for the improvement is reported at every reference count (Table~\ref{tab:part3}) and turns out not to move with it. And the
 label precision of the synthetic positives is 0.31, so every statement about the
 discriminator should be read as conditional on that supervision strength;
 though the control above shows that this weakness is not what produces the gap.
