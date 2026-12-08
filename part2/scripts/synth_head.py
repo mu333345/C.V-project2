@@ -142,6 +142,11 @@ def main():
     # 13-24 % of clean cells on the anomalous side. "exact" keeps only the injected
     # cells, holding everything else (references, shot, seed, budget, head) fixed.
     ap.add_argument("--label-mode", choices=["dilated", "exact"], default="dilated")
+    # Exact labels yield fewer positive cells per variant (~47 vs ~158), so changing
+    # the label mode alone also cuts the positive budget ~3.4x. --m-per-ref raises
+    # the variant count to restore it, which is the only way to attribute a change
+    # to label precision rather than to supervision volume.
+    ap.add_argument("--m-per-ref", type=int, default=M_PER_REF)
     args = ap.parse_args()
     cats = [c for c in args.categories.split(",") if c]
 
@@ -193,7 +198,7 @@ def main():
                     fg = grid_mask.ravel()
                     neg.append(tok[fg])
                     m0 = grid_mask
-                    for j in range(M_PER_REF):
+                    for j in range(args.m_per_ref):
                         kind = TRAIN_FAMILIES[j % len(TRAIN_FAMILIES)]
                         rgb_v, m_v = make_variant(bgr, rng, m0, kind, pool_imgs)
                         tok_v, grid_v = feats(model, rgb_v)
@@ -273,7 +278,8 @@ def main():
                   "infer_ms_per_image": float(np.mean(eff["infer_ms"])) if eff["infer_ms"] else None,
                   "peak_gpu_mb": eff["peak_gpu_mb"]}
     print(f"efficiency: {efficiency}")
-    out = {"results": results, "macro_by_shot": macro, "m_per_ref": M_PER_REF,
+    out = {"results": results, "macro_by_shot": macro, "m_per_ref": args.m_per_ref,
+       "label_mode": args.label_mode,
            "efficiency": efficiency,
            "families": list(TRAIN_FAMILIES)}
     if args.dump_scores and dumped:

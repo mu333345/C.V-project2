@@ -261,6 +261,10 @@ degradation and **not** an explanation for the image-level ordering.
 > The 13–24 % figure is an **upper bound** — it assumes every positive was classified correctly. The
 > confusion matrix was not tabulated directly.
 
+**Update (§6.6).** The label-noise explanation was tested after the fact and does not hold: with
+the positive budget held fixed, exact labels put the head 2.1 points *below* the dilated version.
+Read the paragraph above as the reasoning that motivated the control, not as an established cause.
+
 ### 6.3 The largest effect we cannot explain: candle (−11.6)
 
 Candle is the worst category by a wide margin, and §6.2 does not account for it. The same category
@@ -299,6 +303,52 @@ categories is illustrative, not established.
 > listed here rather than reported as a result.
 
 ---
+
+### 6.6 Post-hoc control: exact labels instead of dilated ones
+
+§6.2 named label noise as *a* cause (positive-label precision 0.31) but could not verify it,
+because the boundary and the label quality were never separated by an experiment. This section
+runs that experiment. It is **post-hoc** — designed after the main result — and none of its
+numbers enter the main table.
+
+Three arms, 8-shot, seed 0, one change at a time (`synth_head.py --label-mode`,
+`--m-per-ref`):
+
+| arm | labels | variants / reference | positives (candle) | macro image AUROC |
+|---|---|---|---|---|
+| A (main) | dilated 3×3 | 20 | 3170 | **0.9277** |
+| B | exact | 20 | 935 | 0.8920 (−3.57) |
+| C | exact | 70 | 3360 | 0.9071 (−2.06) |
+
+Per category (`A` dilated / `B` exact / `C` exact matched):
+
+| category | A | B | C |
+|---|---|---|---|
+| candle | 0.8345 | 0.7764 | 0.7280 |
+| capsules | 0.9292 | 0.8952 | 0.8857 |
+| cashew | 0.9504 | 0.9392 | **0.9794** |
+| chewinggum | 0.9478 | 0.8472 | 0.9256 |
+| fryum | 0.9328 | 0.9308 | **0.9490** |
+| pipe_fryum | 0.9716 | 0.9632 | **0.9750** |
+
+**Why arm C exists.** Exact masks yield ~47 positive cells per variant against ~158 for the
+dilated ones, so changing the label mode alone also cuts the positive budget 3.4×. Arm B
+therefore conflates precision with supervision volume and cannot attribute the drop to either.
+Arm C raises the variant count until the budget matches (3360 against 3170), which is the only
+configuration in which "label precision" is the single remaining difference.
+
+**Result.** Cleaning the labels does not close the gap: at matched volume the head is 2.1
+points *below* the dilated version, and the sign varies by category — three categories improve
+(cashew +2.9, fryum +1.6, pipe_fryum +0.3), two degrade sharply (candle −10.7, capsules −4.4).
+The blame placed on label noise in §6.2 is therefore **not supported**.
+
+**Most plausible reading (not measured).** The dilation behaves as a margin rather than as
+noise: a pixel-resolution mask rasterised onto a 32×35 grid covers few whole cells, and growing
+it by one cell keeps the label on cells the features actually describe. Shrinking it to exactly
+the injected cells moves the target off those cells — and the two categories that fall hardest
+are the ones whose defects are thinnest (candle's wick-shaped sliver, the capsule edge marks).
+Testing that explanation would need a third arm that dilates the *exact* mask back by one cell,
+which is the current main run; the hypothesis is offered as a reading, not a result.
 
 ## 7. In-distribution versus out-of-distribution
 

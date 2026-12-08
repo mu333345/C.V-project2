@@ -5,10 +5,34 @@ establishes from what it does not. What it establishes is a mechanism with two
 independent measurements behind it: a patch-level change that barely moves the
 frozen feature (0.030) is invisible to a metric built on that feature, and a
 discriminator trained on the same defects inherits the same blindness. What it does
-not establish is that no scorer can do better --- an over-wide decision boundary
-(a direct consequence of the dilated training labels, which puts up to 13--24\,\% of
-clean cells on the anomalous side) and a training budget of 160 synthetic images
-are both sufficient to produce the observed gap on their own.
+not establish is that no scorer can do better. We originally argued that the
+over-wide boundary implied by the dilated labels (up to 13--24\,% of clean
+cells on the anomalous side) and the budget of 160 synthetic images were each
+sufficient to produce the gap. That argument was untested, and the brief asks for a
+controlled experiment rather than for an explanation, so we ran one.
+
+\paragraph{A post-hoc control on the training labels.}
+Three arms at 8 references and seed~0, one change at a time. The main run uses
+dilated labels over 20 synthetic variants per reference: macro 0.9277, and 3170
+positive cells for candle. Exact labels at the same variant count give 0.8920, but
+they also cut the positive budget by a factor of 3.4 (935 cells), so that arm
+confounds precision with volume. Raising the variant count to 70 restores the budget
+(3360 cells against 3170) and recovers part of the loss, to 0.9071 --- still 2.1
+points below the dilated arm, with the sign varying by category: cashew, fryum and
+pipe\_fryum improve on the baseline (by up to 2.9 points on cashew) while candle and
+capsules fall by 10.7 and 4.4.
+
+Cleaning the labels therefore neither closes the gap nor explains it. The reading
+we favour is that the dilation acts as a margin rather than as noise: a
+pixel-resolution mask rasterised onto a $32\times35$ grid covers few whole cells,
+and growing it by one cell keeps the label on the cells the features actually
+describe, so shrinking it to the injected cells moves the target off them --- which
+is why the two categories that suffer most are the ones whose defects are thinnest.
+
+This experiment is post-hoc, designed after the main result was known, and it is
+reported here rather than in Table~\ref{tab:part3} for that reason. It is also the
+one place where a post-hoc test is safe to run, because a positive outcome would
+weaken our own conclusion rather than rescue it.
 
 Several limitations bound the conclusions. The discriminator was trained with a
 single seed per configuration, so the intervals in Table~\ref{tab:part3} describe
@@ -20,8 +44,7 @@ boundary case rather than as the main error source --- 6\,\% of annotated defect
 match it. Pixel AUROC for the improvement is reported at 8-shot only. And the
 label precision of the synthetic positives is 0.31, so every statement about the
 discriminator should be read as conditional on that supervision strength;
-retraining with exact masks was deliberately not attempted once the probe result
-was known, because that would mean changing the design after seeing the answer.
+though the control above shows that this weakness is not what produces the gap.
 
 What would close the gap is not a better head on the same features. Two directions
 follow from the measurements rather than from taste. The first is a representation
