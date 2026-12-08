@@ -33,7 +33,7 @@ from scipy.ndimage import binary_dilation  # noqa: E402
 DATA = Path(os.path.expanduser("~/aiaa3201/data/VisA_pytorch/1cls"))  # overridden by --data-root
 OUT = Path("results_VisA/head_maps")
 CATS = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
-N_CALIB, SHOT, SEED = 20, 8, 0
+N_CALIB, SHOT, SEED = 20, 8, 0   # SHOT is overridden by --shot
 
 
 def build_and_save(cats):
@@ -106,18 +106,25 @@ def pixel_auroc(cats):
         print(f"{cat:<12} pixel AUROC {out[cat]:.4f}", flush=True)
     out["macro"] = float(np.mean([v for k, v in out.items() if k != "macro"]))
     print("MACRO pixel AUROC %.4f" % out["macro"])
-    Path("results/part2_summary/head_pixel_auroc.json").write_text(json.dumps(out, indent=2))
-    print("written to results/part2_summary/head_pixel_auroc.json")
+    dest = Path(f"results/part2_summary/head_pixel_auroc_shot{SHOT}.json")
+    dest.write_text(json.dumps(out, indent=2))
+    if SHOT == 8:
+        Path("results/part2_summary/head_pixel_auroc.json").write_text(json.dumps(out, indent=2))
+    print(f"written to {dest}")
 
 
 def main():
-    global DATA
+    global DATA, SHOT, OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["maps", "pixel"])
     ap.add_argument("--data-root", type=Path, default=DATA)
     ap.add_argument("--categories", default=",".join(CATS))
+    ap.add_argument("--shot", type=int, default=SHOT)
+    ap.add_argument("--out-root", type=Path, default=None)
     args = ap.parse_args()
-    DATA = args.data_root
+    DATA, SHOT = args.data_root, args.shot
+    if args.out_root:
+        OUT = args.out_root
     cats = [c for c in args.categories.split(",") if c]
     build_and_save(cats) if args.mode == "maps" else pixel_auroc(cats)
 

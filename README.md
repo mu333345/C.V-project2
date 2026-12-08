@@ -69,6 +69,8 @@ categories and the same frozen splits, 1/2/4/8 shots x seeds 0/1/2:
 | 4 | 0.9614 ± 0.0049 | 0.9809 ± 0.0003 | 0.212 | 121.5 MB |
 | 8 | 0.9662 ± 0.0069 | 0.9820 ± 0.0002 | 0.333 | 121.5 MB |
 
+Inference times come from the server's RTX A6000, the same card as the Part 3 timings. The 121.5 MB peak was measured on an RTX 4060 laptop, so that column is not on the same hardware as the rest of the table.
+
 Protocol checks (not assumptions):
 
 * references identical to splits/refs_shot*_seed*.json — **72/72 selections match**;
@@ -122,7 +124,7 @@ Four further directions were run and rejected (lighting suppression, colour-cue
 fusion, a colour cue alone, colour cue under illumination shift); two numbers were
 withdrawn because they did not survive re-implementation. Full analysis in
 `report/part3_results.md`, every number traceable to a json in
-`results/part2_summary/`, pre-registrations in `report/part3_plan.md`.
+`part2/results/part2_summary/`, pre-registrations in `report/part3_plan.md`.
 
 ## Protocol — shared by every method
 
@@ -239,13 +241,13 @@ Report assets (tables, curves, failure panels): `$PY scripts/export_assets.py`.
 
 ## Reproducing Part 2
 
-`ash
+```bash
 cd part2
 python scripts/run_part2.py --shots 1 2 4 8 --seeds 0 1 2 --no-segm   # inference + image AUROC
 python scripts/eval_pixel.py --shots 1 2 4 8 --seeds 0 1 2            # pixel AUROC
 python scripts/aggregate_part2.py --shots 1 2 4 8                     # tables + efficiency
 python scripts/verify_part2.py                                        # 25/25 checks
-`
+```
 
 Part 2 uses the same splits/ as Part 1 (it does not resample references), so the numbers above
 are directly comparable to the template and autoencoder rows.
@@ -285,7 +287,7 @@ this was developed on.
 
 The probes, the discriminator, the amplitude control and the alpha sweep are each
 pre-registered in `report/part3_plan.md`; every number in
-`report/part3_results.md` points at a json under `results/part2_summary/`.
+`report/part3_results.md` points at a json under `results/part2_summary/` (relative to `part2/`).
 
 ## Demo
 

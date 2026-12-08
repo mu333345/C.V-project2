@@ -1,7 +1,7 @@
 \begin{abstract}
 % BUDGET 0.3 column. Written last, once the numbers are frozen. Ends with the repo link.
 We report a three-part study on few-shot industrial anomaly detection with VisA.
-Part~1 establishes a template-difference baseline and two autoencoder variants;
+Part~1 establishes a template-difference baseline plus a convolutional autoencoder and a masked-reconstruction model as full-data reference points;
 Part~2 reproduces AnomalyDINO with a frozen DINOv2 backbone over 1/2/4/8-shot and
 three seeds; Part~3 isolates one failure mode with a probe protocol that never
 touches the test set, implements a single lightweight discriminator for it, and

@@ -15,7 +15,7 @@
 
 \subsection{Protocol}
 
-We use VisA~\cite{zou2022spot} in its official 1-class split and the six categories
+We use VisA~\cite{zou2022spot,visa_archive} in its official 1-class split and the six categories
 the assignment prescribes. The first twenty sorted normal training images of each
 category are reserved for calibration --- the 95th percentile of their scores
 defines the OK/NG threshold --- and never enter a memory bank or a reference
@@ -36,16 +36,24 @@ spread is the sample standard deviation over seeds 0/1/2.
 
 The required baseline compares a test image with the closest of the reference
 templates after resizing, and scores the difference map; we report its two
-variants with and without smoothing and keep the better. A compact convolutional
-autoencoder trained on the full normal set provides the second reference point. The
-third, SSM, masks random regions of a normal image and trains the network to
-predict them from the unmasked context, a self-supervised objective that forces the
-model to represent the object rather than to copy the input. All three are scored
-with the same aggregation as Part 2 so that the comparison is like for like.
+variants with and without smoothing and keep the better.
+
+Two trained reference points follow. The first is a convolutional autoencoder:
+four stride-2 blocks (32, 64, 128, 256 channels, batch norm, leaky ReLU) and four
+transposed convolutions back to $256\times256$, trained on crops of the full normal
+set for 60 epochs (Adam, batch 16, cosine schedule) and scored by the reconstruction
+residual. The second, SSM (self-supervised masking), is a conditional autoencoder of
+the same width that receives a $256\times256$ image with a random grid mask applied
+and reconstructs both the image and the mask, so the residual on the masked region
+is the anomaly signal; it is trained for 100 epochs with a fresh mask per image per
+epoch, in the spirit of masked reconstruction~\cite{he2022mae}. Both see the whole
+normal set rather than $k$ references, so they are reference points for what
+full-data training buys, not few-shot methods. All three are scored with the same
+aggregation as Part~2 so that the comparison is like for like.
 
 \subsection{Part 2: AnomalyDINO}
 
-We reproduce the official implementation without modification: DINOv2 ViT-S/14 at
+We reproduce the official implementation~\cite{anomalydino_code} without modification: DINOv2 ViT-S/14\cite{dinov2_weights} at
 448\,px with the \emph{agnostic} preprocessing (rotation augmentation of the
 references and PCA background masking), $k{=}1$ nearest neighbour in L2-normalised
 feature space, FAISS on the CPU. The image score is the mean of the top 1\,\% of

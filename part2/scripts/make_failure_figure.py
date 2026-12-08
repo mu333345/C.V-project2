@@ -8,7 +8,12 @@ only for display — the real demo threshold must come from the reserved calibra
   * false negatives: anomalous images whose score stays below the threshold;
   * false positives: normal images whose score exceeds it.
 
-    python scripts/make_failure_figure.py --shot 8 --seed 0
+    python scripts/make_failure_figure.py --shot 8 --seed 0 --thresholds ../../demo/thresholds.json
+
+With --thresholds the per-category threshold is read from the reserved calibration
+images (95th percentile, demo/thresholds.json) instead of the normal test scores,
+so the figure uses the same operating point as the demo and no test image takes
+part in setting it.
 """
 import argparse
 import json
@@ -29,7 +34,7 @@ def mean_top1p(d):
     return float(flat[:k].mean())
 
 
-def collect(maps_root, data_root):
+def collect(maps_root, data_root, calib_thr=None):
     rows = []
     for c in CATS:
         cat_rows = []
@@ -48,9 +53,10 @@ def collect(maps_root, data_root):
                                         os.path.join(data_root, c, "ground_truth", split, stem + ".png")),
                                  "score": mean_top1p(np.load(npy))})
         normal = np.array([r["score"] for r in cat_rows if r["split"] == "good"])
-        thr = float(np.percentile(normal, 95))
+        thr = calib_thr[c] if calib_thr else float(np.percentile(normal, 95))
         for r in cat_rows:
             r["threshold"] = thr
+            r["thr_src"] = "calibration" if calib_thr else "test-normal"
             r["fn"] = r["split"] == "bad" and r["score"] < thr
             r["fp"] = r["split"] == "good" and r["score"] >= thr
         rows.extend(cat_rows)
@@ -91,11 +97,14 @@ def main():
     ap.add_argument("--seed", default="0")
     ap.add_argument("--out", default="results/part2_summary/fig_failures.png")
     ap.add_argument("--json", default="results/part2_summary/failures.json")
+    ap.add_argument("--thresholds", default=None, help="per-category thresholds json; omit to use the normal test scores")
     args = ap.parse_args()
 
     maps_root = os.path.join(args.results, f"{args.shot}-shot_preprocess=agnostic",
                              "anomaly_maps", f"seed={args.seed}")
-    rows = collect(maps_root, args.data_root)
+    calib = json.load(open(args.thresholds)) if args.thresholds else None
+    calib_thr = {c: float(v["threshold"]) for c, v in calib.items()} if calib else None
+    rows = collect(maps_root, args.data_root, calib_thr)
     picked = pick_five(rows)
 
     fig, axes = plt.subplots(len(picked), 3, figsize=(9, 2.7 * len(picked)))
@@ -119,10 +128,13 @@ def main():
         for k in range(3):
             ax_row[k].set_xticks([])
             ax_row[k].set_yticks([])
+    NL = chr(10)
+    src = ("(threshold: 95th percentile of the 20 reserved calibration images, "
+           "splits/calib_indices.json)" if calib_thr else
+           "(threshold: 95th percentile of the normal test scores, display only)")
     fig.suptitle(f"Five difficult cases, AnomalyDINO {args.shot}-shot seed {args.seed}; "
-                 "columns: input | ground truth | predicted heatmap\n"
-                 "FN = missed defect, FP = false alarm "
-                 "(threshold = 95th percentile of the normal test scores, display only)",
+                 "columns: input | ground truth | predicted heatmap" + NL
+                 + "FN = missed defect, FP = false alarm " + src,
                  fontsize=8.5)
     fig.tight_layout()
     os.makedirs(os.path.dirname(args.out), exist_ok=True)

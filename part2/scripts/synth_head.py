@@ -138,6 +138,10 @@ def main():
     ap.add_argument("--dump-scores", type=Path, default=None,
                     help="also write per-image scores, for a paired bootstrap")
     ap.add_argument("--out", type=Path, default=Path("results/part2_summary/synth_head.json"))
+    # Post-hoc control for section 5: the default labels are dilated, which puts up to
+    # 13-24 % of clean cells on the anomalous side. "exact" keeps only the injected
+    # cells, holding everything else (references, shot, seed, budget, head) fixed.
+    ap.add_argument("--label-mode", choices=["dilated", "exact"], default="dilated")
     args = ap.parse_args()
     cats = [c for c in args.categories.split(",") if c]
 
@@ -193,8 +197,10 @@ def main():
                         kind = TRAIN_FAMILIES[j % len(TRAIN_FAMILIES)]
                         rgb_v, m_v = make_variant(bgr, rng, m0, kind, pool_imgs)
                         tok_v, grid_v = feats(model, rgb_v)
-                        grow = binary_dilation(mask_to_grid(m_v, grid_v.shape), np.ones((3, 3), bool))
-                        sel = grow.ravel() & grid_v.ravel()
+                        cells = mask_to_grid(m_v, grid_v.shape)
+                        if args.label_mode == "dilated":
+                            cells = binary_dilation(cells, np.ones((3, 3), bool))
+                        sel = cells.ravel() & grid_v.ravel()
                         if sel.sum() > 0:
                             pos.append(tok_v[sel])
                 if not pos:
