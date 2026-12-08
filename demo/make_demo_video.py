@@ -107,6 +107,8 @@ def main():
     ap.add_argument("--splits", type=Path, default=DEFAULT_SPLITS)
     ap.add_argument("--thresholds", type=Path, default=HERE / "thresholds.json")
     ap.add_argument("--out", type=Path, default=HERE / "demo.mp4")
+    ap.add_argument("--three-methods", action="store_true",
+                    help="append a segment scoring one image with all three methods")
     args = ap.parse_args()
 
     thr = json.loads(args.thresholds.read_text())
@@ -195,6 +197,46 @@ def main():
         lines.append(f"and a false alarm: {fp['label']}")
     lines += ["the Part 3 discriminator loses to this baseline",
               "see report/cvpr/main.pdf"]
+    if args.three_methods:
+        from three_methods import build as build_three
+
+        case = rendered[0]
+        methods = build_three(case["cat"], args.data_root / case["cat"] / "test" /
+                              case["split"] / case["name"], args.data_root, args.splits)
+        panels = [("input", case["res"]["image"][:, :, ::-1])]
+        gt_path = args.data_root / case["cat"] / "ground_truth" / "bad" / (Path(case["name"]).stem + ".png")
+        if gt_path.exists():
+            gt = cv2.imread(str(gt_path), cv2.IMREAD_GRAYSCALE)
+            gt = ((gt > 0).astype(np.uint8)) * 255
+            panels.append(("GT", cv2.cvtColor(cv2.resize(gt, (panels[0][1].shape[1], panels[0][1].shape[0]),
+                                                         interpolation=cv2.INTER_NEAREST), cv2.COLOR_GRAY2BGR)))
+        panels += [(m["name"].split("  ")[0], cv2.cvtColor(m["overlay"], cv2.COLOR_RGB2BGR))
+                   for m in methods]
+
+        def strip(k, label=True):
+            row = [fit_panel(img, 240, 240, pad=0) for _, img in panels[:k]]
+            row += [np.full((240, 240, 3), 18, np.uint8)] * (len(panels) - k)
+            canvas = np.full((H, W, 3), 18, np.uint8)
+            x0 = (W - 5 * 240 - 4 * 8) // 2
+            for i, img in enumerate(row):
+                x = x0 + i * 248
+                canvas[260:500, x:x + 240] = img
+                if label:
+                    cv2.putText(canvas, panels[i][0] if i < k else "", (x + 4, 245),
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (220, 220, 220), 1, cv2.LINE_AA)
+            cv2.putText(canvas, "same image, three methods", (x0, 150),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+            cv2.putText(canvas, f"{case['cat']}/{case['name']}  -  each map normalised to its own range",
+                        (x0, 195), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (190, 190, 190), 1, cv2.LINE_AA)
+            return canvas
+
+        for k in range(1, len(panels) + 1):
+            emit(strip(k), 1.4)
+        note = "Part 1 fires on edges, Part 2 lands on the defect, Part 3 is flat"
+        final = strip(len(panels))
+        cv2.putText(final, note, (60, 610), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (200, 200, 200), 2, cv2.LINE_AA)
+        emit(final, 4.0)
+
     emit(text_frame("Limits, stated on purpose", lines), 3.0)
     writer.release()
     print(f"written to {args.out}")

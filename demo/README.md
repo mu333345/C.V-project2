@@ -49,7 +49,24 @@ panel would misrepresent a method whose weakest categories (candle, pipe_fryum a
 ## Video
 
 `demo.mp4` is rendered by `make_demo_video.py` with OpenCV, not screen-captured, so
-it is reproducible and free of terminal-font surprises.
+it is reproducible and free of terminal-font surprises. It ends with a segment that
+scores one image with all three methods and puts the heatmaps side by side:
+
+```bash
+python make_demo_video.py --three-methods
+# or just the still:
+python three_methods.py --image .../chewinggum/test/bad/053.JPG --category chewinggum     --gt .../chewinggum/ground_truth/bad/053.png --out triptych.png
+```
+
+| panel | what it shows on `chewinggum/053` |
+|---|---|
+| Part 1, template difference | fires on the object's rim and the background texture, not on the defect |
+| Part 2, official AnomalyDINO | the top-1 % of the map sits on the defect mask |
+| Part 3, discriminator | flat over the whole object: it detects, but has nothing to localise with |
+
+That is the pixel-AUROC result of the report (0.982 vs 0.831) as one picture. Each
+map is normalised to its own range, so the comparison is of *where* each method puts
+its response, not how large it is.
 
 ## Fidelity
 
