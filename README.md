@@ -69,7 +69,7 @@ categories and the same frozen splits, 1/2/4/8 shots x seeds 0/1/2:
 | 4 | 0.9614 ± 0.0049 | 0.9809 ± 0.0003 | 0.212 | 121.5 MB |
 | 8 | 0.9662 ± 0.0069 | 0.9820 ± 0.0002 | 0.333 | 121.5 MB |
 
-Inference times come from the server's RTX A6000, the same card as the Part 3 timings. The 121.5 MB peak was measured on an RTX 4060 laptop, so that column is not on the same hardware as the rest of the table.
+Both the inference times and the peak memory in this table were measured on an RTX 4060 Laptop (`results/part2_summary/efficiency.json`). The Part 3 timings in the paper come from the server's RTX A6000, so the two are not comparable across the two methods.
 
 Protocol checks (not assumptions):
 

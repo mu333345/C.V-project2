@@ -1,8 +1,9 @@
 {
-  "source": "results_VisA/dinov2_vits14_448/8-shot_preprocess=agnostic/measurements_seed={0,1,2}.csv",
-  "device": "NVIDIA RTX A6000 (args.yaml, cuda:0)",
+  "source": "measurements_seed={0,1,2}.csv of the 8-shot run, aggregated by aggregate_part2.py",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU (per results/part2_summary/efficiency.json)",
   "n_images": 2880,
   "mean_s": 0.3327,
   "median_s": 0.3023,
-  "p90_s": 0.4547
+  "p90_s": 0.4547,
+  "caveat": "These are laptop timings. The discriminator's 0.65 ms and 148 MB were measured on the server's RTX A6000, so the two must not be subtracted."
 }
