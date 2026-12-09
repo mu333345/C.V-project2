@@ -57,7 +57,10 @@ aggregation as Part~2 so that the comparison is like for like.
 
 \subsection{Part 2: AnomalyDINO}
 
-We reproduce the official implementation~\cite{anomalydino_code} without modification: DINOv2 ViT-S/14\cite{dinov2_weights} at
+We reproduce the official implementation~\cite{anomalydino_code}: the model and the
+scoring are used as published, and the only changes are a category filter, reference
+sampling that follows the course protocol, and two I/O fixes, each listed in the
+repository's \texttt{MODIFICATIONS.md}. DINOv2 ViT-S/14\cite{dinov2_weights} at
 448\,px with the \emph{agnostic} preprocessing (rotation augmentation of the
 references and PCA background masking), $k{=}1$ nearest neighbour in L2-normalised
 feature space, FAISS on the CPU. The image score is the mean of the top 1\,\% of

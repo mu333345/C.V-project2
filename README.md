@@ -137,8 +137,9 @@ comparable:
   normal training files per category; never used as references)
 - **one evaluation module**: `src/common/eval.py`
   - image AUROC per category, unweighted mean over categories
-  - pixel AUROC on a fixed 448×448 grid, all test images including the all-zero
-    masks of normal images
+  - pixel AUROC at the masks' native resolution (capped at 1024 px on the long
+    side for memory; `ANOM_EVAL_SIZE=448` reproduces the old 448 grid), all test
+    images including the all-zero masks of normal images
   - OK/NG threshold = 95th percentile of the calibration scores
   - scores are never rescaled per test image
 
