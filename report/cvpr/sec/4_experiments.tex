@@ -91,18 +91,34 @@ candle is the weakest category at 0.9346 while chewinggum is already saturated a
 0.9889. Pixel localisation is nearly flat at 0.978--0.982 throughout, which is the
 signature of a coarse patch grid rather than of a representation that improves with
 more references.
-Figure~\ref{fig:failures} shows what that residual error looks like at the
-operating point the demo uses. Three of the five cases are missed defects, and in
-all three the annotated region is a handful of pixels: the cashew is a small dark
-speck, the candle a single wick-shaped sliver, the capsule one edge mark among
-forty. Their scores (0.109--0.120) sit below the threshold (0.137--0.167) while the
-heatmaps are diffuse over the whole object, so the failure is a ranking failure in
-which a correctly localised defect still loses to the object's ordinary texture.
-The two false alarms are the converse: a bright crease on a normal \texttt{pipe\_fryum}
-card and a specular band on a normal \texttt{chewinggum} score 0.243--0.294, twice
-the threshold, and in both the response follows the lighting gradient rather than
-any defect. Detection and localisation therefore fail for different reasons, which
-is why the image and pixel columns of Table~\ref{tab:part2} move independently.
+Figure~\ref{fig:failures} shows what that residual looks like at the demo's
+operating point: in the three missed cases the annotated region is a handful of
+pixels (a speck, a wick-shaped sliver, one edge mark among forty), the score sits
+below the threshold while the map spreads over the whole object, and the defect is
+localised in the map yet outranked by ordinary texture. The two false alarms are
+the converse, their response following a crease or a specular band. Detection and
+localisation therefore fail for different reasons, which is why the image and
+pixel columns of Table~\ref{tab:part2} move independently.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Failure modes, what they look like, and how often they occur at 8
+references, seed 0, with the calibration thresholds. Counts are over the 600
+anomalous and 360 normal test images of the six categories.}
+\label{tab:failmodes}
+\begin{tabular}{p{0.30\columnwidth}p{0.36\columnwidth}c}
+\hline
+mode & signature & count \\
+\hline
+missed defect & annotated region a few pixels wide; score below threshold while
+the map is diffuse over the object & 67 / 600 \\
+false alarm & response follows a highlight or a crease on a normal image & 65 / 360 \\
+detects, does not localise & image AUROC improves while pixel AUROC falls
+(Part 3); cashew $+0.65$ image, $-26.4$ pixel & 2 of 6 cats \\
+\hline
+\end{tabular}
+\end{table}
 
 
 \begin{table}[t]
@@ -249,22 +265,24 @@ cashew and chewinggum, and it shrinks with more references.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
 \caption{Part 3 on real VisA. Image and pixel rows are the six-category mean
 over seeds; the bottom block averages the four reference counts. The improvement
 loses everywhere, and its localisation does not improve with more references
-while its detection does.}
+while its detection does. Image rows carry the standard deviation over seeds
+0/1/2; the discriminator's pixel maps were rebuilt for seed 0 only, so no spread
+is reported there.}
 \label{tab:part3}
 \begin{tabular}{lccc}
 \hline
-image, 1-shot & 0.9461 & 0.8188 & $-0.1273$ \\
-image, 2-shot & 0.9532 & 0.8515 & $-0.1017$ \\
-image, 4-shot & 0.9614 & 0.9002 & $-0.0612$ \\
-image, 8-shot & 0.9662 & 0.9206 & $-0.0455$ \\
-pixel, 1-shot & 0.9776 & 0.8436 & $-0.1340$ \\
-pixel, 2-shot & 0.9792 & 0.8682 & $-0.1110$ \\
-pixel, 4-shot & 0.9809 & 0.8226 & $-0.1583$ \\
-pixel, 8-shot & 0.9820 & 0.8308 & $-0.1512$ \\
+image, 1-shot & 0.9461 $\pm$ 0.0099 & 0.8188 $\pm$ 0.0214 & $-0.1273$ \\
+image, 2-shot & 0.9532 $\pm$ 0.0058 & 0.8515 $\pm$ 0.0163 & $-0.1017$ \\
+image, 4-shot & 0.9614 $\pm$ 0.0049 & 0.9002 $\pm$ 0.0084 & $-0.0612$ \\
+image, 8-shot & 0.9662 $\pm$ 0.0069 & 0.9206 $\pm$ 0.0061 & $-0.0455$ \\
+pixel, 1-shot & 0.9776 $\pm$ 0.0007 & 0.8436 & $-0.1340$ \\
+pixel, 2-shot & 0.9792 $\pm$ 0.0008 & 0.8682 & $-0.1110$ \\
+pixel, 4-shot & 0.9809 $\pm$ 0.0003 & 0.8226 & $-0.1583$ \\
+pixel, 8-shot & 0.9820 $\pm$ 0.0002 & 0.8308 & $-0.1512$ \\
 \hline
 mean, image & 0.9567 & 0.8728 & $-0.0839$ \\
 mean, pixel & 0.9799 & 0.8413 & $-0.1386$ \\
@@ -366,6 +384,11 @@ With both halves measured on one device the added cost is a ratio rather than a
 comparison across hardware --- 0.13\,\% of the feature extraction whose output it
 replaces a distance within. For reference, the same pipeline runs at 0.333\,s per
 image on an RTX 4060 Laptop, the machine behind every other Part-2 number here.
+Part~1's three models are cheap and were not scrutinised on cost: the template
+difference takes 30.0\,ms per image on one CPU core and SSM 23.7\,ms on the
+GPU, both recorded in their result files. The autoencoder's per-image time was
+not logged and no peak-memory figure exists for any Part-1 method, so this paper
+makes no memory claim about them.
 
 \paragraph{Probe construction.}
 Each family is generated by injecting a defect into a normal training image at

@@ -28,8 +28,11 @@ re-run of one configuration produced maps that are byte-identical.
 
 The main metric is image AUROC, reported per category and as the unweighted mean
 over the six; pixel AUROC is computed with the project's shared evaluator over all
-test images, including normal images whose masks are empty. Both are threshold-free
-and are computed on scores before any thresholding. Unless stated otherwise the
+test images, including normal images whose masks are empty. Prediction maps are
+upsampled to the ground truth's own resolution for that comparison (native, capped
+at 1024 px on the long side for memory), not to the $32\times35$ patch grid the
+backbone produces, and the same evaluator scores every method in the paper. Both
+metrics are threshold-free and are computed on scores before any thresholding. Unless stated otherwise the
 spread is the sample standard deviation over seeds 0/1/2.
 
 \subsection{Part 1: classical normality models}

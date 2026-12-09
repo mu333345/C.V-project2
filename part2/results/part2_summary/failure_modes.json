@@ -1,0 +1,26 @@
+{
+  "config": "8-shot seed 0, calibration thresholds (demo/thresholds.json, p95 of 20 calib images)",
+  "false_negatives": {
+    "per_category": {
+      "candle": 11,
+      "capsules": 17,
+      "cashew": 32,
+      "chewinggum": 1,
+      "fryum": 6
+    },
+    "total": 67,
+    "denominator": 600
+  },
+  "false_positives": {
+    "per_category": {
+      "candle": 13,
+      "capsules": 5,
+      "cashew": 1,
+      "chewinggum": 15,
+      "fryum": 8,
+      "pipe_fryum": 23
+    },
+    "total": 65,
+    "denominator": 360
+  }
+}
