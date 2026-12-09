@@ -1,0 +1,27 @@
+{
+  "results": {
+    "candle|8|0": 0.7280000000000001,
+    "capsules|8|0": 0.8856666666666666,
+    "cashew|8|0": 0.9793999999999999,
+    "chewinggum|8|0": 0.9256,
+    "fryum|8|0": 0.9490000000000001,
+    "pipe_fryum|8|0": 0.975
+  },
+  "macro_by_shot": {
+    "8": 0.907111111111111
+  },
+  "m_per_ref": 70,
+  "label_mode": "exact",
+  "efficiency": {
+    "params": 98817,
+    "train_s_mean": 1.886281132698059,
+    "infer_ms_per_image": 1.8410056829452515,
+    "peak_gpu_mb": 147.90869140625
+  },
+  "families": [
+    "blob",
+    "blob",
+    "texture",
+    "scratch"
+  ]
+}

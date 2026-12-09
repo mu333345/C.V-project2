@@ -331,6 +331,19 @@ Per category (`A` dilated / `B` exact / `C` exact matched):
 | fryum | 0.9328 | 0.9308 | **0.9490** |
 | pipe_fryum | 0.9716 | 0.9632 | **0.9750** |
 
+**Provenance.** Arm A: `results/part2_summary/synth_head_final.json`. Arm B:
+`results/part2_summary/synth_head_exact.json` — written before the script recorded its
+settings, so it carries `m_per_ref` but not `label_mode`; the run used
+`--label-mode exact` (the only mode producing those numbers, and the reason its positives
+drop to ~935). Arm C: `results/part2_summary/synth_head_exact_matched.json`, which records
+`label_mode: exact, m_per_ref: 70`.
+
+```bash
+python scripts/synth_head.py --shots 8 --seeds 0                                   # A
+python scripts/synth_head.py --shots 8 --seeds 0 --label-mode exact                # B
+python scripts/synth_head.py --shots 8 --seeds 0 --label-mode exact --m-per-ref 70 # C
+```
+
 **Why arm C exists.** Exact masks yield ~47 positive cells per variant against ~158 for the
 dilated ones, so changing the label mode alone also cuts the positive budget 3.4×. Arm B
 therefore conflates precision with supervision volume and cannot attribute the drop to either.
