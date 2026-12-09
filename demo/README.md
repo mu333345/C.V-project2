@@ -32,8 +32,10 @@ python calib_scores.py --data-root ~/aiaa3201/data/VisA_pytorch/1cls
 
 ## What the panels show
 
-`outputs/` holds the four frames used in `demo.mp4`. They were not picked to look
-good: the selection rule is "one of each outcome", and two of the four are failures.
+`outputs/` holds the four frames used in `demo.mp4`. Each still is annotated with the
+image score, the threshold and the OK/NG decision in its header (regenerate with
+`python make_stills.py --data-root ...`). They were not picked to look good: the
+selection rule is "one of each outcome", and two of the four are failures.
 
 | file | outcome | what it shows |
 |---|---|---|
@@ -81,3 +83,24 @@ background mask on the query, score = mean of the top 1 % of the masked map, and
 `dists2map` (sigma = 4) for the heatmap. `demo_lib.verify()` re-scores stored test
 images and compares against the scores Part 2 recorded; the largest difference is
 3.5e-6, i.e. the rounding of the 5-decimal CSV.
+
+## Requirements
+
+```bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124  # or cu128
+pip install faiss-cpu opencv-python-headless numpy
+```
+
+DINOv2 weights (~85 MB) download on first use. `--device` defaults to `cuda` when a GPU
+is available and falls back to `cpu` otherwise; on CPU one image takes a few seconds.
+
+## Regenerating the stills
+
+```bash
+python make_stills.py --data-root ~/aiaa3201/data/VisA_pytorch/1cls
+```
+
+Rewrites the four annotated PNGs in `outputs/` (input | heatmap | ground truth, with
+score, threshold and decision in the header). `thresholds.json` is calibrated with the
+8-shot/seed-0 bank; `--shot` other than 8 still runs but prints a warning that the OK/NG
+comparison is no longer calibrated.

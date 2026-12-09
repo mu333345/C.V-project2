@@ -19,7 +19,7 @@ import cv2
 import numpy as np
 
 from demo_lib import (CATEGORIES, DEFAULT_DATA, DEFAULT_SPLITS, CategoryBank,
-                      heatmap_overlay, load_model)
+                      annotate_still, heatmap_overlay, load_model)
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -132,23 +132,13 @@ def main():
         rendered.append({**c, "res": res, "blend": blend, "ok": ok,
                          "label": f"{c['cat']}  {c['split']}/{c['name']}"})
 
-        # three-panel still: input | heatmap | ground truth (blank for a normal image)
-        left = cv2.cvtColor(res["image"], cv2.COLOR_RGB2BGR)
-        mid = cv2.cvtColor(blend, cv2.COLOR_RGB2BGR)
+        # three-panel still: input | heatmap | ground truth; the header carries the decision
         gt_path = args.data_root / c["cat"] / "ground_truth" / "bad" / (Path(c["name"]).stem + ".png")
+        gt = None
         if c["split"] == "bad" and gt_path.exists():
             gt = cv2.imread(str(gt_path), cv2.IMREAD_GRAYSCALE)
-            # VisA masks are 0/1, not 0/255: scale them or the panel looks empty
-            gt = ((gt > 0).astype(np.uint8)) * 255
-            right = cv2.cvtColor(cv2.resize(gt, (left.shape[1], left.shape[0]),
-                                            interpolation=cv2.INTER_NEAREST), cv2.COLOR_GRAY2BGR)
-        else:
-            right = np.zeros_like(left)
-        still = np.hstack([left, mid, right])
-        if still.shape[1] > 1800:
-            k = 1800 / still.shape[1]
-            still = cv2.resize(still, (int(still.shape[1] * k), int(still.shape[0] * k)),
-                               interpolation=cv2.INTER_AREA)
+        still = annotate_still(res, gt=gt, threshold=c["thr"],
+                               label=f"{c['cat']}  {c['split']}/{c['name']}")
         out_dir = HERE / "outputs"
         out_dir.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(out_dir / f"{c['cat']}_{Path(c['name']).stem}_{'OK' if ok else 'NG'}.png"), still)

@@ -282,7 +282,10 @@ python scripts/head_maps.py --data-root $VISA pixel
 # probe protocol: build the shadow dataset in a scratch directory, score it
 # with the unmodified Part 2 method, then analyse per family
 python scripts/synth_probe.py --data-root $VISA build --out probe_shadow
-python -u part2/launch.py --shot 8 --seed 0 --memfile /tmp/m.json --     --dataset VisA --data_root probe_shadow/1cls --model_name dinov2_vits14     --resolution 448 --preprocess agnostic --shots 8 --num_seeds 1 --just_seed 0     --faiss_on_cpu --no-eval_segm --eval_clf --no-save_examples --tag probe
+python -u part2/launch.py --shot 8 --seed 0 --memfile /tmp/m.json -- \
+    --dataset VisA --data_root probe_shadow/1cls --model_name dinov2_vits14 \
+    --resolution 448 --preprocess agnostic --shots 8 --num_seeds 1 --just_seed 0 \
+    --faiss_on_cpu --no-eval_segm --eval_clf --no-save_examples --tag probe
 python scripts/synth_probe.py --data-root $VISA analyze     --maps-root results_VisA/dinov2_vits14_448/8-shot_preprocess=agnostic_probe/anomaly_maps     --shadow probe_shadow
 
 # paired bootstrap for the per-category deltas, and the qualitative figure
