@@ -6,12 +6,11 @@ AUROC pair used to score it. VisA~\cite{zou2022spot} extends the same protocol t
 object and texture categories and is the benchmark used throughout this paper.
 
 \paragraph{Reconstruction and synthesis.}
-Early normal-only detectors reconstruct the test image and score the residual, or
-synthesise defects and learn to segment them. DRAEM~\cite{zavrtanik2021draem}
+Early normal-only detectors reconstruct the test image, or synthesise defects and
+learn to segment them. DRAEM~\cite{zavrtanik2021draem}
 blends Perlin-noise masks with external textures and trains a discriminative head;
-CutPaste~\cite{li2021cutpaste} derives its anomalies by copying and pasting
-patches and classifies the whole image; NSA~\cite{schluter2022nsa} improves the
-realism of that construction with Poisson blending. The common finding is that the
+CutPaste~\cite{li2021cutpaste} copies and pastes patches; NSA~\cite{schluter2022nsa}
+improves the realism of that construction with Poisson blending. The common finding is that the
 realism of the synthetic defect, not its quantity, governs transfer to real
 defects. We take that literature seriously in Part~3, where the same question is
 posed as a controlled experiment rather than as an architectural choice.

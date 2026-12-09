@@ -197,7 +197,7 @@ mean         & 0.8011 & 0.9820 & 0.8308 \\
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{fig/fig_failures.png}
+  \includegraphics[width=0.90\columnwidth]{fig/fig_failures.png}
   \caption{Five difficult cases at the demo's operating point: input, ground
   truth, the predicted heatmap, and the same overlay magnified $\approx\!4\times$
   on the region that matters. In the zoom, the dashed circle marks the annotated
@@ -332,7 +332,7 @@ partial success in inspection.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{fig/part3_cases.png}
+  \includegraphics[width=0.92\columnwidth]{fig/part3_cases.png}
   \caption{Part 3 on two real images: input, ground truth, official map, head map.
   The discriminator detects but does not localise.}
   \label{fig:part3cases}
@@ -430,7 +430,7 @@ and on real data the sign flips.}
  & baseline has signal & baseline has no signal \\
 \hline
 in-distribution & $+0.023$ ($p{=}0.20$) & $+0.061$ ($p{=}0.0014$) \\
-                & $+0.002$ ($p{=}0.91$) & $+0.034$ \\
+                & $+0.002$ ($p{=}0.91$) & $+0.034$ (n.s.) \\
 out-of-distribution & $-0.046$ & not measured \\
 \hline
 \end{tabular}
@@ -438,15 +438,15 @@ out-of-distribution & $-0.046$ & not measured \\
 
 \paragraph{Reading the table together.}
 Table~\ref{tab:twobytwo} collects the four conditions the paper measures. Inside
-the synthetic distribution the discriminator is ahead by a small and
-non-significant margin wherever the baseline already has signal, ahead by a large
-and significant margin where the baseline has none, and outside the distribution ---
-on real defects --- behind in every configuration. The pattern is monotone in
-exactly one variable, and it is not the one an improvement is usually judged by:
-a learned decision boundary is worth something only in the regime where the
-nearest-neighbour rule has stopped carrying information. The corresponding cell for
-real data with a weak baseline is empty, and filling it is the first thing a
-follow-up would need to do.
+the synthetic distribution the discriminator is level with the baseline wherever
+that baseline has signal ($+0.023$, $p{=}0.20$; $+0.002$, $p{=}0.91$). Where the
+baseline is at or near chance it is ahead, but only one of those two settings reaches
+significance: $+0.061$ ($p{=}0.0014$) at a baseline of 0.546, against $+0.034$ and no
+significance where the baseline is 0.503. Out of distribution, on real defects, it is
+behind in every configuration. The pattern is monotone in one variable, and not the one an improvement is usually
+judged by: a learned boundary is worth something only where the nearest-neighbour
+rule has stopped carrying information. The matching cell for real data with a weak
+baseline is empty; filling it is the first thing a follow-up would do.
 
 \paragraph{One direction we tried and dropped.}
 Before settling on the discriminator we ran another improvement to completion, and
