@@ -20,7 +20,7 @@ a test image is OK or NG and localise the defect.
 | SSM, self-supervised masking | 0.8608 ± 0.0554 | 0.7577 ± 0.2750 | full normal training set |
 | AnomalyDINO, 1-shot | 0.9461 ± 0.0099 | 0.9776 ± 0.0007 | 1 reference image |
 | **AnomalyDINO, 8-shot** | **0.9662 ± 0.0069** | **0.9820 ± 0.0002** | 8 reference images |
-| Part 3 discriminator, 8-shot | 0.9206 ± 0.0061 | 0.8308 | same references, same protocol — 4.6 points worse on detection, 15.1 on localisation |
+| Part 3 discriminator, 8-shot | 0.9206 ± 0.0061 | 0.8218 ± 0.0095 | same references, same protocol — 4.6 points worse on detection, 16.0 on localisation |
 
 All standard deviations in this README are **sample std (ddof = 1)**; the AnomalyDINO
 rows are over seeds 0/1/2 (n = 3), the Part 1 rows are over the 72 (shot, seed,
@@ -110,7 +110,7 @@ references, aggregated by the same top-1 % rule. Nothing else changes.
 | 2 | 0.9532 | 0.8515 | −0.1017 |
 | 4 | 0.9614 | 0.9002 | −0.0612 |
 | 8 | 0.9662 | 0.9206 | −0.0455 |
-| pixel (8-shot) | 0.9820 | 0.8308 | −0.1512 |
+| pixel (8-shot) | 0.9820 | 0.8218 ± 0.0095 | −0.1602 |
 
 The discriminator learns its own task (patch AUC 0.768 on held-out synthetic
 samples) and still loses on real data, and it loses three times more on localisation

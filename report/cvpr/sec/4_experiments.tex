@@ -118,7 +118,7 @@ missed defect & annotated region a few pixels wide; score below threshold while
 the map is diffuse over the object & 67 / 600 \\
 false alarm & response follows a highlight or a crease on a normal image & 65 / 360 \\
 detects, does not localise & image AUROC improves while pixel AUROC falls
-(Part 3); cashew $+0.65$ image, $-26.4$ pixel & 2 of 6 cats \\
+(Part 3); cashew $+0.65$ image, $-23.7$ pixel & 2 of 6 cats \\
 \hline
 \end{tabular}
 \end{table}
@@ -168,22 +168,22 @@ mean        & 0.9461 & 0.9532 & 0.9614 & 0.9662 \\
 \footnotesize
 \caption{Pixel AUROC per category at 8 references: the template baseline, the
 official AnomalyDINO and the discriminator. The discriminator's localisation loss
-is not uniform --- it is within 3 points of the baseline on candle and chewinggum,
-12 behind on fryum, and 26--33 behind on cashew and pipe\_fryum, the two categories
-where its response spreads across the whole object.}
+is not uniform --- about 3 points behind the baseline on candle and chewinggum, 15 on
+fryum, and 24 and 36 on cashew and pipe\_fryum, the two categories where its
+response spreads across the whole object. Discriminator values are three-seed means.}
 \label{tab:pxcat}
 \begin{tabular}{lccc}
 \hline
 category & template & official & discriminator \\
 \hline
-candle       & 0.7935 & 0.9839 & 0.9565 \\
-capsules     & 0.7694 & 0.9557 & 0.8242 \\
-cashew       & 0.7961 & 0.9932 & 0.7293 \\
-chewinggum   & 0.6702 & 0.9955 & 0.9676 \\
-fryum        & 0.8261 & 0.9721 & 0.8487 \\
-pipe\_fryum  & 0.9515 & 0.9919 & 0.6585 \\
+candle       & 0.7935 & 0.9839 & 0.9539 \\
+capsules     & 0.7694 & 0.9557 & 0.7998 \\
+cashew       & 0.7961 & 0.9932 & 0.7564 \\
+chewinggum   & 0.6702 & 0.9955 & 0.9628 \\
+fryum        & 0.8261 & 0.9721 & 0.8218 \\
+pipe\_fryum  & 0.9515 & 0.9919 & 0.6361 \\
 \hline
-mean         & 0.8011 & 0.9820 & 0.8308 \\
+mean         & 0.8011 & 0.9820 & 0.8218 \\
 \end{tabular}
 \end{table}
 
@@ -197,7 +197,7 @@ mean         & 0.8011 & 0.9820 & 0.8308 \\
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.90\columnwidth]{fig/fig_failures.png}
+  \includegraphics[width=0.86\columnwidth]{fig/fig_failures.png}
   \caption{Five difficult cases at the demo's operating point: input, ground
   truth, the predicted heatmap, and the same overlay magnified $\approx\!4\times$
   on the region that matters. In the zoom, the dashed circle marks the annotated
@@ -260,7 +260,8 @@ The discriminator learns its own task: on held-out synthetic samples it reaches 
 patch AUC of 0.768, so its failure below is not a training failure. On real VisA it
 loses at every reference count (Table~\ref{tab:part3}), from 12.7 points at one
 reference to 4.6 at eight, and it loses more on localisation than on detection ---
-15.1 points at 8-shot against 4.6. Pixel AUROC does not follow the image trend at all: Table~\ref{tab:pxcat} breaks the pixel loss down by category, and it 0.8436, 0.8682, 0.8226 and 0.8308 at 1, 2, 4 and 8 references, against the official method's 0.9776 to 0.9820. More references do not buy the discriminator any localisation, while they buy the baseline a little of both.
+16.0 points at 8-shot against 4.6. Pixel AUROC does not follow the image trend at all: 0.8436, 0.8682, 0.8226 and
+0.8218 at 1, 2, 4 and 8 references (8-shot three seeds, the rest seed 0) against the official method's 0.9776 to 0.9820. Table~\ref{tab:pxcat} breaks the pixel loss down by category. More references do not buy the discriminator any localisation, while they buy the baseline a little of both.
 
 Table~\ref{tab:part3cat} breaks the image
 number down by category: the deficit is smallest for candle and largest for
@@ -272,9 +273,8 @@ cashew and chewinggum, and it shrinks with more references.
 \caption{Part 3 on real VisA. Image and pixel rows are the six-category mean
 over seeds; the bottom block averages the four reference counts. The improvement
 loses everywhere, and its localisation does not improve with more references
-while its detection does. Image rows carry the standard deviation over seeds
-0/1/2; the discriminator's pixel maps were rebuilt for seed 0 only, so no spread
-is reported there.}
+while its detection does. Image rows and the 8-shot pixel row carry the standard deviation over seeds 0/1/2;
+the other pixel rows are single-seed (seed 0).}
 \label{tab:part3}
 \begin{tabular}{lccc}
 \hline
@@ -287,10 +287,10 @@ image, 8-shot & 0.9662 $\pm$ 0.0069 & 0.9206 $\pm$ 0.0061 & $-0.0455$ \\
 pixel, 1-shot & 0.9776 $\pm$ 0.0007 & 0.8436 & $-0.1340$ \\
 pixel, 2-shot & 0.9792 $\pm$ 0.0008 & 0.8682 & $-0.1110$ \\
 pixel, 4-shot & 0.9809 $\pm$ 0.0003 & 0.8226 & $-0.1583$ \\
-pixel, 8-shot & 0.9820 $\pm$ 0.0002 & 0.8308 & $-0.1512$ \\
+pixel, 8-shot & 0.9820 $\pm$ 0.0002 & 0.8218 $\pm$ 0.0095 & $-0.1602$ \\
 \hline
 mean, image & 0.9567 & 0.8728 & $-0.0839$ \\
-mean, pixel & 0.9799 & 0.8413 & $-0.1386$ \\
+mean, pixel & 0.9799 & 0.8391 & $-0.1408$ \\
 \hline
 \end{tabular}
 \end{table}
@@ -323,7 +323,7 @@ mean        & 0.8188 & 0.8515 & 0.9002 & 0.9206 \\
 Per category the two metrics disagree in order, with a rank correlation of
 $-0.77$: the two categories where the discriminator gains on image AUROC
 (cashew $+0.65$, pipe\_fryum $+0.63$) are the two where it loses most on pixel
-AUROC ($-26.4$ and $-33.3$), and neither image-level gain is significant under a
+AUROC ($-23.7$ and $-35.6$), and neither image-level gain is significant under a
 paired bootstrap ($p = 0.65$ and $p = 0.41$). Figure~\ref{fig:part3cases} shows
 the pattern on single images: the official map places 91\,\% and 55\,\% of its
 top-1\,\% cells on the defect, the discriminator 36\,\% and 0\,\%. A score that
@@ -332,7 +332,7 @@ partial success in inspection.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\columnwidth]{fig/part3_cases.png}
+  \includegraphics[width=0.88\columnwidth]{fig/part3_cases.png}
   \caption{Part 3 on two real images: input, ground truth, official map, head map.
   The discriminator detects but does not localise.}
   \label{fig:part3cases}

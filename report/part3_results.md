@@ -145,13 +145,13 @@ mean of `summary.json` at the top of the table above):
 
 | category | official | head | Δ |
 |---|---|---|---|
-| candle | 0.9839 | 0.9565 | −0.0273 |
-| capsules | 0.9557 | 0.8242 | −0.1314 |
-| cashew | 0.9932 | 0.7293 | −0.2640 |
-| chewinggum | 0.9955 | 0.9676 | −0.0278 |
-| fryum | 0.9721 | 0.8487 | −0.1234 |
-| pipe_fryum | 0.9919 | 0.6585 | −0.3334 |
-| **unweighted mean** | **0.9820** | **0.8308** | **−0.1512** |
+| candle | 0.9839 | 0.9539 | −0.0300 |
+| capsules | 0.9557 | 0.7998 | −0.1559 |
+| cashew | 0.9932 | 0.7564 | −0.2368 |
+| chewinggum | 0.9955 | 0.9628 | −0.0327 |
+| fryum | 0.9721 | 0.8218 | −0.1503 |
+| pipe_fryum | 0.9919 | 0.6361 | −0.3558 |
+| **unweighted mean** | **0.9820** | **0.8218 ± 0.0095** | **−0.1602** |
 
 *Conventions.* The official column is the mean over seeds 0/1/2, whose pixel AUROC varies by
 0.0001–0.0012 across seeds — negligible against the differences below; the head is seed 0 only.
@@ -160,13 +160,13 @@ to two different fields: a non-negative distance map on one side, an unbounded l
 signs on the other. No normalisation was inserted at this step, so the comparison inherits that
 asymmetry.
 
-Localisation degrades roughly three times as much as detection (−15.1 points against −4.6 at
+Localisation degrades roughly three times as much as detection (−16.0 points against −4.6 at
 8-shot), and the two metrics do not merely differ in scale — **they disagree in order**:
 
 | | best → worst |
 |---|---|
 | image-level Δ | cashew +0.65 · pipe_fryum +0.63 · fryum −3.0 · chewinggum −5.6 · capsules −8.5 · candle −11.6 |
-| pixel-level Δ | candle −2.7 · chewinggum −2.8 · fryum −12.3 · capsules −13.1 · **cashew −26.4** · **pipe_fryum −33.3** |
+| pixel-level Δ | candle −3.0 · chewinggum −3.3 · fryum −15.0 · capsules −15.6 · **cashew −23.7** · **pipe_fryum −35.6** |
 
 Spearman ρ = **−0.77** (n = 6, p = 0.07). The two categories where the head "wins" at image level are
 the two where it loses worst at pixel level. In inspection, a score that ranks the image correctly
@@ -255,7 +255,7 @@ becomes 9–20 cells. Measured precision of those positives (`head_label_noise.j
 What it does **not** do is order the **image-level** deltas: candle has the narrowest boundary
 (13.4 %) and the largest loss (−11.6), whereas cashew has the widest (23.7 %) and a small gain
 (+0.65). Where it does bite is localisation — high scores on clean pixels drag pixel AUROC down by
-15.1 points (§5), three times the image-level loss. So the boundary is a real mechanism for the pixel
+16.0 points (§5), three times the image-level loss. So the boundary is a real mechanism for the pixel
 degradation and **not** an explanation for the image-level ordering.
 
 > The 13–24 % figure is an **upper bound** — it assumes every positive was classified correctly. The
