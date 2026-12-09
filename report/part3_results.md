@@ -104,13 +104,13 @@ References, preprocessing, resolution, aggregation and evaluation code are **unc
 **Efficiency** (all figures for the discriminator): 98,817 parameters · **0.39 s** to train one
 head · **0.65 ms** per image at scoring time · **148 MB** peak GPU, measured on an **RTX A6000**.
 
-> **These are not comparable with the Part 2 efficiency numbers.** Part 2's 333 ms/image and
-> 121.5 MB were measured on an **RTX 4060 Laptop GPU**; the assignment asks for timings *on the same
-> device*, and this round did not re-measure the official method on the A6000. The two figures are
-> therefore quoted separately and must not be subtracted or presented side by side as a speed-up.
-> What can be said without cross-device arithmetic: both methods share the DINOv2 feature
-> extraction, and they differ only in the scoring step (faiss nearest-neighbour versus a 98,817
-> parameter MLP).
+> **Same-device comparison.** Part 2's headline 333 ms/image and 121.5 MB are from an
+> **RTX 4060 Laptop GPU** (`results/part2_summary/efficiency.json`) and are not to be subtracted
+> from the A6000 figures. The official method has since been timed on the same A6000:
+> **0.51 s/image** (median over 240 test images; mean 0.67 s, p90 1.41 s — the server is shared) with
+> a **120 MB** peak (`demo/timing_a6000.json`, reproducible with `demo/time_part2.py`). The added
+> cost of the improvement is therefore 0.65 ms on top of 509 ms, i.e. **0.13 %** of the feature
+> extraction, measured on one card.
 
 ---
 
