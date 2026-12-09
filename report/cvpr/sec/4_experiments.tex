@@ -180,11 +180,14 @@ mean         & 0.8005 & 0.9820 & 0.8308 \\
   \centering
   \includegraphics[width=\columnwidth]{fig/fig_failures.png}
   \caption{Five difficult cases at the demo's operating point: input, ground
-  truth, and the predicted heatmap. Thresholds are the 95th percentile of the 20
-  reserved calibration images, so no test image takes part in setting them. Top
-  three: missed defects, each a few pixels wide, scored 0.109--0.120 against
-  0.137--0.167. Bottom two: false alarms on normal images, where the response
-  follows a highlight or a crease.}
+  truth, the predicted heatmap, and the same overlay magnified $\approx\!4\times$
+  on the region that matters. In the zoom, the dashed circle marks the annotated
+  defect; for the false alarms, which have none, the crop is centred on the
+  hottest cell. Thresholds are the 95th percentile of the 20 reserved calibration
+  images, so no test image takes part in setting them. Top three: missed defects,
+  each a few pixels wide, scored 0.109--0.120 against 0.137--0.167 --- the zoom
+  shows the map is cool exactly where the mask is. Bottom two: false alarms on
+  normal images, where the response follows a highlight or a crease.}
   \label{fig:failures}
 \end{figure}
 

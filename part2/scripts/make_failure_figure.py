@@ -107,7 +107,7 @@ def main():
     rows = collect(maps_root, args.data_root, calib_thr)
     picked = pick_five(rows)
 
-    fig, axes = plt.subplots(len(picked), 3, figsize=(9, 2.7 * len(picked)))
+    fig, axes = plt.subplots(len(picked), 4, figsize=(11, 2.7 * len(picked)))
     for ax_row, r in zip(axes, picked):
         img = cv2.cvtColor(cv2.imread(r["img"], cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
         grid = np.load(os.path.join(maps_root, r["cat"], "test", r["split"], r["stem"] + ".npy"))
@@ -122,10 +122,34 @@ def main():
         ax_row[1].imshow(gt, cmap="gray")
         ax_row[2].imshow(img)
         ax_row[2].imshow(heat, cmap="jet", alpha=0.45)
+
+        # fourth column: the same overlay, cropped to the region that matters and
+        # magnified. For a miss that is the annotated defect; for a false alarm,
+        # where there is nothing annotated, the hottest cell of the map.
+        h, w = img.shape[:2]
+        if r["split"] == "bad" and r["gt"] and (gt > 0).any():
+            ys, xs = np.nonzero(gt > 0)
+            cy, cx = int(np.median(ys)), int(np.median(xs))
+        else:
+            cy, cx = np.unravel_index(int(np.argmax(heat)), heat.shape)
+        side = max(64, int(0.26 * min(h, w)))
+        y0 = int(np.clip(cy - side // 2, 0, h - side)); x0 = int(np.clip(cx - side // 2, 0, w - side))
+        zoom_img = img[y0:y0 + side, x0:x0 + side]
+        zoom_heat = heat[y0:y0 + side, x0:x0 + side]
+        ax_row[3].imshow(zoom_img)
+        ax_row[3].imshow(zoom_heat, cmap="jet", alpha=0.45)
+        if r["split"] == "bad" and r["gt"] and (gt > 0).any():
+            # mark where the annotated defect sits, so the reader can judge the map
+            # against the target rather than against the crop
+            zy, zx = cy - y0, cx - x0
+            ax_row[3].add_patch(plt.Circle((zx, zy), side * 0.16, fill=False,
+                                           edgecolor="white", linewidth=1.2, linestyle="--"))
+        ax_row[3].set_title("zoom" + (" (dashed: annotated defect)" if r["split"] == "bad" else
+                                      " (centred on the hottest cell)"), fontsize=6.5, loc="left")
         kind = "FN (missed defect)" if r["fn"] else "FP (false alarm)"
         ax_row[0].set_title(f'{kind}: score {r["score"]:.3f} vs threshold {r["threshold"]:.3f}',
                             fontsize=8, loc="left")
-        for k in range(3):
+        for k in range(4):
             ax_row[k].set_xticks([])
             ax_row[k].set_yticks([])
     NL = chr(10)
@@ -133,7 +157,7 @@ def main():
            "splits/calib_indices.json)" if calib_thr else
            "(threshold: 95th percentile of the normal test scores, display only)")
     fig.suptitle(f"Five difficult cases, AnomalyDINO {args.shot}-shot seed {args.seed}; "
-                 "columns: input | ground truth | predicted heatmap" + NL
+                 "columns: input | ground truth | heatmap | zoom on the defect region" + NL
                  + "FN = missed defect, FP = false alarm " + src,
                  fontsize=8.5)
     fig.tight_layout()
