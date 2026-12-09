@@ -1,0 +1,12 @@
+{
+  "device": "NVIDIA RTX A6000",
+  "what": "official pipeline end to end (feature extraction + bank search + aggregation), bank rebuilt per category, references from the frozen 8-shot/seed-0 split",
+  "shot": 8,
+  "seed": 0,
+  "n_images": 240,
+  "mean_s": 0.6701018748242252,
+  "median_s": 0.5085034647490829,
+  "p90_s": 1.4105024246964604,
+  "peak_gpu_mb": 120.4755859375,
+  "note": "the server is shared; the spread is contention, not the method"
+}
