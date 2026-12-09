@@ -84,7 +84,8 @@ the 8-shot/seed-0 configuration produced 960 patch-distance maps that are
 byte-identical to the stored ones --- so the pipeline, not merely the score, is
 reproduced.
 
-Table~\ref{tab:part2} reports the result over references. Image AUROC rises from
+Table~\ref{tab:part2} reports the result over references, Figure~\ref{fig:aurocshots} plots it and Table~\ref{tab:part2cat} gives
+the per-category breakdown. Image AUROC rises from
 0.9461 at one reference to 0.9662 at eight, but the increments shrink
 ($+0.0071$, $+0.0082$, $+0.0048$), and the remaining error is concentrated:
 candle is the weakest category at 0.9346 while chewinggum is already saturated at
@@ -99,6 +100,9 @@ localised in the map yet outranked by ordinary texture. The two false alarms are
 the converse, their response following a crease or a specular band. Detection and
 localisation therefore fail for different reasons, which is why the image and
 pixel columns of Table~\ref{tab:part2} move independently.
+Neither mode is marginal: 67 misses out of 600 anomalous images and 65 false
+alarms out of 360 normal ones (Table~\ref{tab:failmodes}), so the image AUROC
+of 0.966 is earned by ranking rather than by the operating point.
 
 \begin{table}[t]
 \centering
@@ -211,7 +215,7 @@ mean         & 0.8005 & 0.9820 & 0.8308 \\
 \label{sec:exp-part3}
 
 \paragraph{What the baseline cannot see.}
-On the synthetic probes the official score separates strong defects (P4, 0.994)
+On the synthetic probes (Table~\ref{tab:probes}) the official score separates strong defects (P4, 0.994)
 and texture swaps (P3, 1.000) and thin high-contrast scratches (P1, 0.983) from
 normal images, but smooth, boundary-free colour blobs (P2) score at chance
 (0.503). The hit rate says the same thing more directly: of the eleven patches the
@@ -257,7 +261,7 @@ The discriminator learns its own task: on held-out synthetic samples it reaches 
 patch AUC of 0.768, so its failure below is not a training failure. On real VisA it
 loses at every reference count (Table~\ref{tab:part3}), from 12.7 points at one
 reference to 4.6 at eight, and it loses more on localisation than on detection ---
-15.1 points at 8-shot against 4.6. Pixel AUROC does not follow the image trend at all: 0.8436, 0.8682, 0.8226 and 0.8308 at 1, 2, 4 and 8 references, against the official method's 0.9776 to 0.9820. More references do not buy the discriminator any localisation, while they buy the baseline a little of both.
+15.1 points at 8-shot against 4.6. Pixel AUROC does not follow the image trend at all: Table~\ref{tab:pxcat} breaks the pixel loss down by category, and it 0.8436, 0.8682, 0.8226 and 0.8308 at 1, 2, 4 and 8 references, against the official method's 0.9776 to 0.9820. More references do not buy the discriminator any localisation, while they buy the baseline a little of both.
 
 Table~\ref{tab:part3cat} breaks the image
 number down by category: the deficit is smallest for candle and largest for

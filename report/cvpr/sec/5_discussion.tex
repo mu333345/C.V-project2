@@ -47,16 +47,13 @@ discriminator should be read as conditional on that supervision strength;
 though the control above shows that this weakness is not what produces the gap.
 
 What would close the gap is not a better head on the same features. Two directions
-follow from the measurements rather than from taste. The first is a representation
-that carries local appearance at the patch scale: a colour statistic evaluated
-under a fixed illumination normalisation, or a learned feature distilled from one,
-since the blind spot is a property of the frozen feature and no classifier applied
-after it can recover information that is not there. The second is an evaluation
-that separates the regimes --- a held-out category set, or a probe axis with an
-established operating band --- so that a method can be judged where it is
-measurable rather than on a single number averaged over a distribution it was never
-designed for. Both are cheaper than another round of architecture search, and both
-were out of scope here.
+follow from the measurements. The first is a representation carrying local appearance
+at the patch scale --- a colour statistic under a fixed illumination normalisation, or
+a feature distilled from one --- since the blind spot is a property of the frozen
+feature and no classifier after it can recover what is not there. The second is an
+evaluation that separates regimes, a held-out category set or a probe axis with an
+established band, so a method is judged where it is measurable rather than on one
+number averaged over a distribution it was never designed for. Both were out of scope.
 
 One methodological lesson is worth recording. An earlier direction in this project
 derived its hypothesis from test ground truth; once noticed, the entire direction

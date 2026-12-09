@@ -15,7 +15,8 @@
 
 \subsection{Protocol}
 
-We use VisA~\cite{zou2022spot,visa_archive} in its official 1-class split and the six categories
+Figure~\ref{fig:pipeline} shows the arrangement: three parts, one
+protocol, and only the scoring stage differs between them. We use VisA~\cite{zou2022spot,visa_archive} in its official 1-class split and the six categories
 the assignment prescribes. The first twenty sorted normal training images of each
 category are reserved for calibration --- the 95th percentile of their scores
 defines the OK/NG threshold --- and never enter a memory bank or a reference
