@@ -97,9 +97,8 @@ operating point: in the three missed cases the annotated region is a handful of
 pixels (a speck, a wick-shaped sliver, one edge mark among forty), the score sits
 below the threshold while the map spreads over the whole object, and the defect is
 localised in the map yet outranked by ordinary texture. The two false alarms are
-the converse, their response following a crease or a specular band. Detection and
-localisation therefore fail for different reasons, which is why the image and
-pixel columns of Table~\ref{tab:part2} move independently.
+the converse. Detection and localisation therefore fail for different reasons, which
+is why the image and pixel columns of Table~\ref{tab:part2} move independently.
 Neither mode is marginal: 67 misses out of 600 anomalous images and 65 false
 alarms out of 360 normal ones (Table~\ref{tab:failmodes}), so the image AUROC
 of 0.966 is earned by ranking rather than by the operating point.
@@ -177,14 +176,14 @@ where its response spreads across the whole object.}
 \hline
 category & template & official & discriminator \\
 \hline
-candle       & 0.7928 & 0.9839 & 0.9565 \\
-capsules     & 0.7685 & 0.9557 & 0.8242 \\
-cashew       & 0.7956 & 0.9932 & 0.7293 \\
-chewinggum   & 0.6695 & 0.9955 & 0.9676 \\
-fryum        & 0.8254 & 0.9721 & 0.8487 \\
+candle       & 0.7935 & 0.9839 & 0.9565 \\
+capsules     & 0.7694 & 0.9557 & 0.8242 \\
+cashew       & 0.7961 & 0.9932 & 0.7293 \\
+chewinggum   & 0.6702 & 0.9955 & 0.9676 \\
+fryum        & 0.8261 & 0.9721 & 0.8487 \\
 pipe\_fryum  & 0.9515 & 0.9919 & 0.6585 \\
 \hline
-mean         & 0.8005 & 0.9820 & 0.8308 \\
+mean         & 0.8011 & 0.9820 & 0.8308 \\
 \end{tabular}
 \end{table}
 
@@ -279,6 +278,8 @@ is reported there.}
 \label{tab:part3}
 \begin{tabular}{lccc}
 \hline
+ & official & discriminator & $\Delta$ \\
+\hline
 image, 1-shot & 0.9461 $\pm$ 0.0099 & 0.8188 $\pm$ 0.0214 & $-0.1273$ \\
 image, 2-shot & 0.9532 $\pm$ 0.0058 & 0.8515 $\pm$ 0.0163 & $-0.1017$ \\
 image, 4-shot & 0.9614 $\pm$ 0.0049 & 0.9002 $\pm$ 0.0084 & $-0.0612$ \\
@@ -346,8 +347,13 @@ qualify, and at both the discriminator is level with the baseline --- $+0.023$
 ($p=0.20$) and $+0.002$ ($p=0.91$). The one significant difference, $+0.061$ at
 $\alpha=0.30$, occurs where the baseline is itself near chance (0.546) and lies
 outside the comparable band; it is reported as a marginal observation, not as the
-result. The discriminator is ahead only where the baseline has no signal, level
-where the baseline works, and behind on real data.
+result. Where the baseline has no signal the discriminator is modestly ahead, where it
+works the two are level, and on real data the discriminator is behind. This is
+not a repair of the blind spot: at $\alpha=0.18$ the baseline scores 0.503 and the
+discriminator 0.537, so a soft colour blob remains undetected by both, and the one
+significant gain (${+}0.061$ at $\alpha=0.30$) sits at a baseline of 0.546, itself
+close to chance. The improvement moves the floor slightly; it does not reach the
+ceiling.
 
 \begin{table}[t]
 \centering
@@ -415,7 +421,8 @@ procedure reads a test image.
 \centering
 \small
 \caption{Where the discriminator's advantage lives. The gain appears only where
-the baseline has no signal, and in-distribution only; on real data the sign flips.}
+the baseline itself fails --- and even there both methods stay close to chance ---
+and on real data the sign flips.}
 \label{tab:twobytwo}
 \footnotesize
 \begin{tabular}{lll}

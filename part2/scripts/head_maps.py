@@ -106,23 +106,24 @@ def pixel_auroc(cats):
         print(f"{cat:<12} pixel AUROC {out[cat]:.4f}", flush=True)
     out["macro"] = float(np.mean([v for k, v in out.items() if k != "macro"]))
     print("MACRO pixel AUROC %.4f" % out["macro"])
-    dest = Path(f"results/part2_summary/head_pixel_auroc_shot{SHOT}.json")
+    dest = Path(f"results/part2_summary/head_pixel_auroc_shot{SHOT}_seed{SEED}.json")
     dest.write_text(json.dumps(out, indent=2))
-    if SHOT == 8:
+    if SHOT == 8 and SEED == 0:
         Path("results/part2_summary/head_pixel_auroc.json").write_text(json.dumps(out, indent=2))
     print(f"written to {dest}")
 
 
 def main():
-    global DATA, SHOT, OUT
+    global DATA, SHOT, OUT, SEED
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["maps", "pixel"])
     ap.add_argument("--data-root", type=Path, default=DATA)
     ap.add_argument("--categories", default=",".join(CATS))
     ap.add_argument("--shot", type=int, default=SHOT)
+    ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--out-root", type=Path, default=None)
     args = ap.parse_args()
-    DATA, SHOT = args.data_root, args.shot
+    DATA, SHOT, SEED = args.data_root, args.shot, args.seed
     if args.out_root:
         OUT = args.out_root
     cats = [c for c in args.categories.split(",") if c]
