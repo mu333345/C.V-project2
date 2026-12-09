@@ -201,12 +201,19 @@ $PY scripts/make_splits.py \
 ```bash
 $PY -m src.baseline_template.run \
     --data-root ~/aiaa3201/data/VisA_pytorch/1cls --splits ./splits \
-    --out ./results/baseline_template --tag primary --align shift --score max
+    --out ./results/baseline_template --tag primary_v2 --align shift --score max
 ```
 
-All 72 runs plus ablations: `bash scripts/run_sweep2.sh` (≈45 min on one CPU core
-of the shared server). Re-running any single configuration reproduces its json
-bit-for-bit (verified).
+All 72 runs plus ablations: `bash scripts/run_sweep2.sh` (≈45 min on four CPU
+threads of the shared server — the sweep scripts set `OMP_NUM_THREADS=4`).
+
+**Reproducibility, with its one qualification.** Re-running a configuration
+reproduces its json bit-for-bit under the current evaluator. It does not reproduce
+the files from before 2026-12-04: `src/common/eval.py` moved pixel scoring from a
+448 grid to the masks' native resolution (capped at 1024 px), so
+`results/baseline_template/primary` (0.8005 pixel AUROC) and `primary_v2` (0.8011)
+are the same configuration under two evaluators. Tables 1–2 and the paper report
+`primary_v2`; `primary` is kept only as the record of the older protocol.
 
 Ablations (one flag change each):
 
