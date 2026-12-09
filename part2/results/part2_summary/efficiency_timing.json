@@ -1,0 +1,8 @@
+{
+  "source": "results_VisA/dinov2_vits14_448/8-shot_preprocess=agnostic/measurements_seed={0,1,2}.csv",
+  "device": "NVIDIA RTX A6000 (args.yaml, cuda:0)",
+  "n_images": 2880,
+  "mean_s": 0.3327,
+  "median_s": 0.3023,
+  "p90_s": 0.4547
+}
