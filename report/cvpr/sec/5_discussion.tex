@@ -1,11 +1,15 @@
 \section{Discussion and Limitations}
 
 The Part~3 result is negative but not empty, and it is worth separating what it
-establishes from what it does not. What it establishes is a mechanism with two
-independent measurements behind it: a patch-level change that barely moves the
-frozen feature (0.030) is invisible to a metric built on that feature, and a
-discriminator trained on the same defects inherits the same blindness. What it does
-not establish is that no scorer can do better. We originally argued that the
+establishes from what it does not. What it establishes is a mechanism behind the end-to-end loss: a patch-level change
+that barely moves the frozen feature (0.030) is invisible to a metric built on it,
+and a discriminator trained on the same defects fails on the same images. What it
+does not separate is whether the features are blind or whether replacing the
+nearest-neighbour rule is the wrong way to use them: two categories gain slightly on
+image AUROC while losing heavily on pixel AUROC, which is what complementary signal
+would look like, and a fusion or fallback rule over the two scores is the experiment
+that would decide it. We did not run that experiment, so the claim is the end-to-end
+comparison, not a ceiling set by the representation. We originally argued that the
 over-wide boundary implied by the dilated labels (up to 13--24\,\% of clean
 cells on the anomalous side) and the budget of 160 synthetic images were each
 sufficient to produce the gap. That argument was untested, and the brief asks for a
@@ -37,11 +41,9 @@ weaken our own conclusion rather than rescue it.
 Several limitations bound the conclusions. The discriminator was trained with a
 single seed per configuration, so the intervals in Table~\ref{tab:part3} describe
 evaluation seeds and not training variability. The probes are synthetic: the
-$\alpha$ axis orders difficulty within our generator and does not measure the
-difficulty distribution of real defects. The share of real data that falls in the
-near-chance regime is unmeasured, which is why the failure mode is described as a
-boundary case rather than as the main error source --- 6\,\% of annotated defects
-match it. Pixel AUROC for the improvement is reported at every reference count (Table~\ref{tab:part3}) and turns out not to move with it. And the
+$\alpha$ axis orders difficulty within our generator, not across
+real defects, and the failure mode is a boundary case --- 6\,% of annotated
+defects match it --- rather than the main error source. Pixel AUROC for the improvement is reported at every reference count (Table~\ref{tab:part3}) and turns out not to move with it. And the
 label precision of the synthetic positives is 0.31, so every statement about the
 discriminator should be read as conditional on that supervision strength;
 though the control above shows that this weakness is not what produces the gap.
@@ -56,7 +58,6 @@ established band, so a method is judged where it is measurable rather than on on
 number averaged over a distribution it was never designed for. Both were out of scope.
 
 One methodological lesson is worth recording. An earlier direction here derived its
-hypothesis from test ground truth; once noticed, it was withdrawn rather than
-re-argued, and the probe protocol of Part~3 exists so that a failure mode can be
-measured --- and an improvement designed against it --- without a test image entering
-the loop.
+hypothesis from test ground truth; once noticed it was withdrawn rather than
+re-argued, and the probe protocol exists so a failure mode can be measured without
+a test image entering the loop.
