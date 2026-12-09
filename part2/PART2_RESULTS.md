@@ -37,6 +37,11 @@ improvement can reuse identical references.
 
 ### Image-level AUROC (%) — mean ± std over seeds 0,1,2
 
+> **Std convention.** The ± in the Part 2 tables is the population std (ddof = 0) over the three
+> seeds, i.e. the spread of the per-seed six-category means. The root README and the CVPR paper
+> report the sample std (ddof = 1), which is larger by a factor √(3/2) ≈ 1.22 (e.g. 8-shot:
+> ±0.0056 here vs ±0.0069 there). The means are identical; only the convention differs.
+
 | Category | 1-shot | 2-shot | 4-shot | 8-shot |
 |---|---|---|---|---|
 | candle | 90.0 ± 2.6 | 91.9 ± 1.0 | 92.8 ± 0.8 | 93.5 ± 0.3 |

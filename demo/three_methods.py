@@ -81,7 +81,7 @@ def head_map(category, image_path, data_root, splits, shot=8, seed=0):
     bgr = cv2.imread(str(image_path))
     tok, gm = feats(model, cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
     with torch.inference_mode():
-        lg = head(torch.from_numpy(tok).to("cuda")).cpu().numpy()
+        lg = head(torch.from_numpy(tok).to("cuda" if torch.cuda.is_available() else "cpu")).cpu().numpy()
     m = np.full_like(lg, -np.inf)
     m[gm.ravel()] = lg[gm.ravel()]
     m = m.reshape(gm.shape)

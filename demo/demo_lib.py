@@ -39,13 +39,20 @@ DEFAULT_SPLITS = REPO / "splits"
 
 
 def top1p_mean(m: np.ndarray, pct: float = 1.0) -> float:
+    """Mean of the top 1 % of the map — the official `mean_top1p` uses int(), not round()."""
     flat = np.sort(np.asarray(m, dtype=np.float64).ravel())[::-1]
-    k = max(1, int(round(len(flat) * pct / 100.0)))
+    k = max(1, int(len(flat) * pct / 100.0))
     return float(flat[:k].mean())
 
 
-def load_model(device: str = "cuda", resolution: int = 448):
-    return get_model("dinov2_vits14", device, smaller_edge_size=resolution)
+def pick_device(device: str | None = None) -> str:
+    if device:
+        return device
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def load_model(device: str | None = None, resolution: int = 448):
+    return get_model("dinov2_vits14", pick_device(device), smaller_edge_size=resolution)
 
 
 def _features(model, rgb: np.ndarray, masking: bool = True):
@@ -63,7 +70,15 @@ class CategoryBank:
                  splits_dir: Path = DEFAULT_SPLITS, shot: int = 8, seed: int = 0):
         self.model = model
         self.category = category
-        refs = json.loads((Path(splits_dir) / f"refs_shot{shot}_seed{seed}.json").read_text())[category]
+        data_root = Path(data_root)
+        if not (data_root / category / "train" / "good").is_dir():
+            raise SystemExit(f"data root not found: {data_root}\n"
+                             f"  pass the prepared 1cls split with --data-root, e.g. "
+                             f"--data-root ~/aiaa3201/data/VisA_pytorch/1cls")
+        refs_file = Path(splits_dir) / f"refs_shot{shot}_seed{seed}.json"
+        if not refs_file.exists():
+            raise SystemExit(f"reference split not found: {refs_file}")
+        refs = json.loads(refs_file.read_text())[category]
         self.references = refs
         bank = []
         for name in refs:
@@ -102,6 +117,43 @@ def heatmap_overlay(res: dict, sigma: float = 4.0):
     heat = cv2.cvtColor(heat, cv2.COLOR_BGR2RGB)
     blend = (0.55 * rgb + 0.45 * heat).astype(np.uint8)
     return blend, up
+
+
+def annotate_still(res: dict, gt: np.ndarray | None = None, threshold: float | None = None,
+                   label: str = "", max_width: int = 1800):
+    """input | heatmap | ground truth, with the score, the threshold and the decision drawn on top.
+
+    The header makes the decision visible in the still images that go into `anomaly_demo.zip`;
+    a normal image gets a labelled placeholder instead of a black panel.
+    """
+    blend, _ = heatmap_overlay(res)
+    left = cv2.cvtColor(res["image"], cv2.COLOR_RGB2BGR)
+    mid = cv2.cvtColor(blend, cv2.COLOR_RGB2BGR)
+    if gt is not None:
+        gt = ((np.asarray(gt) > 0).astype(np.uint8)) * 255
+        gt = cv2.resize(gt, (left.shape[1], left.shape[0]), interpolation=cv2.INTER_NEAREST)
+        right = cv2.cvtColor(gt, cv2.COLOR_GRAY2BGR)
+    else:
+        right = np.full_like(left, 18)
+        cv2.putText(right, "ground truth: none (normal)", (20, left.shape[0] // 2),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (170, 170, 170), 2, cv2.LINE_AA)
+
+    body = np.hstack([left, mid, right])
+    header = np.full((64, body.shape[1], 3), 18, np.uint8)
+    score = res["score"]
+    ok = True if threshold is None else score < threshold
+    text = f"{label}   score {score:.3f}"
+    if threshold is not None:
+        text += f"   threshold {threshold:.3f}"
+        text += f"   -> {'OK' if ok else 'NG'}"
+    cv2.putText(header, text, (20, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.85,
+                (90, 200, 90) if ok else (70, 70, 230), 2, cv2.LINE_AA)
+    still = np.vstack([header, body])
+    if still.shape[1] > max_width:
+        k = max_width / still.shape[1]
+        still = cv2.resize(still, (int(still.shape[1] * k), int(still.shape[0] * k)),
+                           interpolation=cv2.INTER_AREA)
+    return still
 
 
 def verify(model, data_root=DEFAULT_DATA, splits_dir=DEFAULT_SPLITS, n=3):

@@ -70,6 +70,10 @@ Headline numbers (six VisA categories, mean ± std over seeds 0/1/2):
 | 4 | 96.1 ± 0.4 | 98.1 ± 0.0 | 0.212 |
 | 8 | 96.6 ± 0.6 | 98.2 ± 0.0 | 0.333 |
 
+The ± here is the population std (ddof = 0) over the three seeds; the root README and the CVPR
+paper use the sample std (ddof = 1), which is √(3/2) larger (8-shot: ±0.0069 vs ±0.0056). The
+means are the same.
+
 `python scripts/aggregate_part2.py` rebuilds `results/part2_summary/tables.md`,
 `summary.json` and `efficiency.json` (mean inference time per image, peak GPU memory).
 `python scripts/verify_part2.py` audits the whole deliverable against the assignment checklist
