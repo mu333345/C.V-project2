@@ -336,7 +336,10 @@ Per category (`A` dilated / `B` exact / `C` exact matched):
 settings, so it carries `m_per_ref` but not `label_mode`; the run used
 `--label-mode exact` (the only mode producing those numbers, and the reason its positives
 drop to ~935). Arm C: `results/part2_summary/synth_head_exact_matched.json`, which records
-`label_mode: exact, m_per_ref: 70`.
+`label_mode: exact, m_per_ref: 70`. The three arms are summarised in
+`results/part2_summary/control_arms.json`, which is the file the table above is built
+from — note that it reports **seed-0** macros (0.9277 / 0.8920 / 0.9071), whereas arm A's
+own file also carries a three-seed macro of 0.9206, the value Table 7 quotes.
 
 ```bash
 python scripts/synth_head.py --shots 8 --seeds 0                                   # A

@@ -1,0 +1,58 @@
+{
+  "scope": "post-hoc control, 8-shot, seed 0 only; none of these enter Table 7",
+  "arms": [
+    {
+      "arm": "A",
+      "note": "main run; macro field below is the three-seed mean",
+      "label_mode": "dilated",
+      "m_per_ref": 20,
+      "per_category_seed0": {
+        "candle": 0.8345,
+        "capsules": 0.9292,
+        "cashew": 0.9504,
+        "chewinggum": 0.9478,
+        "fryum": 0.9328,
+        "pipe_fryum": 0.9716
+      },
+      "macro_seed0": 0.9277,
+      "macro_over_seeds_if_stored": 0.9206
+    },
+    {
+      "arm": "B",
+      "note": "exact labels, same variant count; json predates label_mode, run used --label-mode exact",
+      "label_mode": "exact",
+      "m_per_ref": 20,
+      "per_category_seed0": {
+        "candle": 0.7764,
+        "capsules": 0.8952,
+        "cashew": 0.9392,
+        "chewinggum": 0.8472,
+        "fryum": 0.9308,
+        "pipe_fryum": 0.9632
+      },
+      "macro_seed0": 0.892,
+      "macro_over_seeds_if_stored": 0.892
+    },
+    {
+      "arm": "C",
+      "note": "exact labels, variant count raised to match the positive budget",
+      "label_mode": "exact",
+      "m_per_ref": 70,
+      "per_category_seed0": {
+        "candle": 0.728,
+        "capsules": 0.8857,
+        "cashew": 0.9794,
+        "chewinggum": 0.9256,
+        "fryum": 0.949,
+        "pipe_fryum": 0.975
+      },
+      "macro_seed0": 0.9071,
+      "macro_over_seeds_if_stored": 0.9071
+    }
+  ],
+  "positive_cells_candle": {
+    "A": 3170,
+    "B": 935,
+    "C": 3360
+  }
+}
