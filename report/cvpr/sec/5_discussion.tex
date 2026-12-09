@@ -38,9 +38,11 @@ reported here rather than in Table~\ref{tab:part3} for that reason. It is also t
 one place where a post-hoc test is safe to run, because a positive outcome would
 weaken our own conclusion rather than rescue it.
 
-Several limitations bound the conclusions. The discriminator was trained with a
-single seed per configuration, so the intervals in Table~\ref{tab:part3} describe
-evaluation seeds and not training variability. The probes are synthetic: the
+Several limitations bound the conclusions. The three seeds vary the reference slice and the head's training
+seed together, so the intervals in Table~\ref{tab:part3} include training variability as
+well as reference selection; only the 8-shot pixel row has one. The rest are
+single-seed, and no run repeats training at a fixed seed, so initialization variance
+is not separated. The probes are synthetic: the
 $\alpha$ axis orders difficulty within our generator, not across
 real defects, and the failure mode is a boundary case --- 6\,\% of annotated
 defects match it --- rather than the main error source. Pixel AUROC for the improvement is reported at every reference count (Table~\ref{tab:part3}) and turns out not to move with it. And the

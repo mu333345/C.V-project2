@@ -154,7 +154,8 @@ mean of `summary.json` at the top of the table above):
 | **unweighted mean** | **0.9820** | **0.8218 ± 0.0095** | **−0.1602** |
 
 *Conventions.* The official column is the mean over seeds 0/1/2, whose pixel AUROC varies by
-0.0001–0.0012 across seeds — negligible against the differences below; the head is seed 0 only.
+0.0001–0.0012 across seeds — negligible against the differences below; the head's pixel column is the mean over seeds 0/1/2 at 8-shot, while the 1/2/4-shot rows are
+seed 0.
 Upsampling follows the official implementation on both sides, but the same Gaussian kernel is applied
 to two different fields: a non-negative distance map on one side, an unbounded logit map with both
 signs on the other. No normalisation was inserted at this step, so the comparison inherits that
@@ -415,8 +416,9 @@ and on real defects it costs **4.55 points**.
 
 ## 8. Limitations
 
-1. **One training seed.** The head was trained with seed 0 only; the ± in §5 is the spread over
-   evaluation seeds.
+1. **Single-seed pixel rows.** The 1/2/4-shot pixel rows use seed 0; the 8-shot row is three
+   seeds. Those three seeds vary the reference slice and the head's training seed together, and we
+   never repeated training at a fixed seed, so initialization variance alone is not separated.
 2. **The probes are synthetic.** The absolute values on the α axis do not represent the difficulty
    distribution of real defects.
 3. **The share of real data in the low-signal regime was never measured** — the bottom-right cell of

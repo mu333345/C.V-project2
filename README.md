@@ -115,7 +115,7 @@ references, aggregated by the same top-1 % rule. Nothing else changes.
 The discriminator learns its own task (patch AUC 0.768 on held-out synthetic
 samples) and still loses on real data, and it loses three times more on localisation
 than on detection. Two categories where it gains on image AUROC (cashew +0.65,
-pipe_fryum +0.63) are the two where it loses most on pixel AUROC (−26.4, −33.3); a
+pipe_fryum +0.63) are the two where it loses most on pixel AUROC (−23.7, −35.6; three-seed means); a
 score that ranks the image right and puts the defect in the wrong place is not a
 partial success. On the probe difficulty axis the advantage exists only where the
 baseline itself has no signal.
